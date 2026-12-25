@@ -3,9 +3,9 @@
 
 // Рідкість: 0 — звичайний, 1 — незвичайний, 2 — легендарний
 const RARITY = [
-  { name: 'Звичайний', color: '#fff3d6' },
-  { name: 'Незвичайний', color: '#6fc7b2' },
-  { name: 'Легендарний', color: '#ef6a5a' },
+  { name: 'Звичайний', color: '#e9e2cf' },
+  { name: 'Незвичайний', color: '#4fc3e8' },
+  { name: 'Легендарний', color: '#ff8a1f' },
 ];
 
 // icon — вміст SVG 24×24
@@ -42,15 +42,15 @@ const HERO = {
   ],
 };
 
-// size — розмір малюнка, y — висота центра тіла над землею, fly — висота польоту
+// size — висота моделі, y — висота центра тіла над землею, fly — висота польоту
 const FOES = {
-  beetle: { name: 'Короїд', hp: 62, dmg: 12, speed: 6.6, r: 1.1, cost: 8, y: 1.2, size: 3.4 },
-  moth: { name: 'Попільна міль', hp: 38, dmg: 8, speed: 6, r: 1.1, cost: 9, fly: 5, y: 0, size: 3.8 },
-  snail: { name: 'Мортирний слимак', hp: 105, dmg: 16, speed: 2.6, r: 1.4, cost: 14, y: 1.6, size: 4.6 },
-  stag: { name: 'Рогач', hp: 400, dmg: 26, speed: 5.2, r: 2, cost: 42, y: 2.4, size: 6.6, min: 2 },
-  queen: { name: 'Попільна Матка', sub: 'володарка гардеробів', hp: 1900, dmg: 15, speed: 9, r: 3, cost: 160, fly: 9, y: 0, size: 12, boss: 1 },
-  elder: { name: 'Дід-Рогач', sub: 'сторож трухлявого пня', hp: 2300, dmg: 22, speed: 6, r: 3.4, cost: 170, y: 4.4, size: 13, boss: 1 },
-  snuffer: { name: 'Пан Гасильник', sub: 'той, хто гасить усе', hp: 3100, dmg: 22, speed: 5, r: 3, cost: 220, y: 5.4, size: 15, boss: 1 },
+  beetle: { name: 'Короїд', hp: 62, dmg: 12, speed: 6.6, r: 1.1, cost: 8, y: 1, size: 2.2 },
+  moth: { name: 'Попільна міль', hp: 38, dmg: 8, speed: 6, r: 1.1, cost: 9, fly: 5, y: 0, size: 2.4 },
+  snail: { name: 'Мортирний слимак', hp: 105, dmg: 16, speed: 2.6, r: 1.4, cost: 14, y: 1.5, size: 3.9 },
+  stag: { name: 'Рогач', hp: 400, dmg: 26, speed: 5.2, r: 2, cost: 42, y: 2.5, size: 5.4, min: 2 },
+  queen: { name: 'Попільна Матка', sub: 'володарка гардеробів', hp: 1900, dmg: 15, speed: 9, r: 3, cost: 160, fly: 9, y: 0, size: 8, boss: 1 },
+  elder: { name: 'Дід-Рогач', sub: 'сторож трухлявого пня', hp: 2300, dmg: 22, speed: 6, r: 3.4, cost: 170, y: 4.6, size: 9.6, boss: 1 },
+  snuffer: { name: 'Пан Гасильник', sub: 'той, хто гасить усе', hp: 3100, dmg: 22, speed: 5, r: 3, cost: 220, y: 5.2, size: 11.8, boss: 1 },
 };
 const BOSSES = ['queen', 'elder', 'snuffer'];
 
@@ -62,9 +62,9 @@ const ELITES = {
 // Єдина карта. Острів поступово переходить від передвечір’я до ночі.
 const MAP = {
   name: 'Острів Трьох Маяків', seed: 41,
-  ground: [0x7f9f62, 0xb9b765, 0xdfa962], rock: 0xa56d56,
-  day: { top: 0x5fa6a2, mid: 0xf2cc92, low: 0xfcebc8, tint: 0xffffff, sun: 0xffefd0, light: 1 },
-  night: { top: 0x1c2850, mid: 0x6f4a7c, low: 0xdf8c70, tint: 0xa79cce, sun: 0xb9b0f0, light: .62 },
+  ground: [0xc98f48, 0x9c9a45, 0xe6bd7a], rock: 0xc0613a,
+  day: { top: 0x2f8fae, mid: 0xf0c878, low: 0xffe6ac, tint: 0xffffff },
+  night: { top: 0x1a1f4a, mid: 0x7a3f78, low: 0xe8784a, tint: 0x9a92cc },
 };
 
 const NIGHT = ['Присмерк', 'Вечір', 'Пізній вечір', 'Північ', 'Глупа ніч', 'Чорна година', 'Темрява дивиться', 'Без світанку'];

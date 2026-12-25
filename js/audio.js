@@ -39,18 +39,18 @@ const Sound = {
       case 'over': [392, 330, 262, 196].forEach((f, i) => this.tone(f, f * .98, .8, .12, 'triangle', i * .25)); break;
     }
   },
-  // Імпровізований свінг: бас, акорди на слабку долю й випадкова мелодія
+  // Імпровізований пустельний блюз: бас, тупіт і випадкові гітарні фрази в мінорній пентатоніці
+  pluck(f, vol, at, dur = .7) { this.tone(f * 1.012, f, dur, vol, 'triangle', at); this.tone(f * 2.02, f * 2, dur * .45, vol * .35, 'sawtooth', at); },
   music() {
     if (!this.ctx || this.muted) return; const c = this.ctx; if (this.next < c.currentTime) this.next = c.currentTime + .05;
-    const bars = [[0, 4, 7, 9], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]], hz = n => 65.4 * 2 ** (n / 12);
+    const hz = n => 82.4 * 2 ** (n / 12), pent = [0, 3, 5, 6, 7, 10, 12, 15], roots = [0, 0, -2, 3];
     while (this.next < c.currentTime + .5) {
-      const at = this.next - c.currentTime, s = this.step++, ch = bars[(s >> 3) % 4], minor = this.heat ? -3 : 0, beat = s >> 1, long = this.heat ? .2 : .27, sh = this.heat ? .11 : .15;
-      if (s % 2 === 0) {
-        const f = hz(ch[beat % 4] + minor); this.tone(f, f * .98, .28, .15, 'triangle', at);
-        if (beat % 2) for (const k of ch.slice(0, 3)) this.tone(hz(k + 24 + minor), hz(k + 24 + minor), .11, .028, 'square', at);
-      }
-      if (Math.random() < (s % 2 ? .35 : .5) && (s >> 4) % 3 !== 2) { const f = hz(pick(ch) + 36 + minor + (Math.random() < .15 ? 2 : 0)); this.tone(f * .97, f, .22, .035, 'sawtooth', at, .02); }
-      this.next += s % 2 ? sh : long;
+      const at = this.next - c.currentTime, s = this.step++, root = roots[(s >> 4) % 4], q = s % 16;
+      if ([0, 3, 6, 10].includes(q)) this.pluck(hz(root + (q === 10 ? 7 : 0)) / 2, .17, at, .5);
+      if (q % 8 === 0 || (this.heat && q % 4 === 0)) this.tone(95, 38, .16, .2, 'sine', at); if (q % 8 === 4) this.tone(210, 120, .07, .06, 'square', at);
+      if ((s >> 4) % 2 && Math.random() < (this.heat ? .6 : .38)) { const f = hz(pick(pent) + 12); this.tone(f * .94, f, .1, .03, 'triangle', at); this.pluck(f, .055, at + .03); }
+      if (this.heat && s % 2 === 0) this.tone(hz(root) / 2, hz(root) / 2, .11, .05, 'sawtooth', at);
+      this.next += this.heat ? .125 : .18;
     }
   },
 };

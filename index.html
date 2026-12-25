@@ -3,75 +3,73 @@
 <head>
 <meta charset="utf-8">
 <title>Ліхтарник</title>
-<meta name="claude:search" content="Браузерна 3D-гра українською: роглайк-шутер від третьої особи в мальованому стилі анімації 1930-х. Гравець керує ліхтарником, запалює три маяки на острові, збирає предмети, що підсилюють одне одного, і б’ється з босами, поки ніч стає складнішою. Чорнильні контури, акварельний острів, керування з клавіатури або дотиком. Roguelike, third-person shooter, looter, survival.">
+<meta name="claude:search" content="Браузерна 3D-гра українською: роглайк-шутер від третьої особи в коміксовому стилі з товстим чорнильним контуром і штрихуванням. Гравець керує ліхтарником, запалює три маяки на пустельному острові, збирає предмети, що підсилюють одне одного, і б’ється з босами, поки ніч стає складнішою. Керування з клавіатури або дотиком. Roguelike, third-person shooter, looter, survival, cel-shaded.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Lobster&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Exo+2:wght@600;800&family=Russo+One&display=swap">
 <style>
-:root{color-scheme:light;--ink:#2b1a16;--cream:#fff3d6;--sun:#ffc23c;--red:#e2604a;--teal:#2f7f86}
+:root{color-scheme:light;--ink:#15100f;--cream:#f4e6c4;--sun:#ffb51f;--red:#e0382a;--teal:#1f8fa8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:#f2cc92;overscroll-behavior:none}
-body{font:16px/1.4 "Balsamiq Sans","Comic Sans MS",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font:600 16px/1.4 "Exo 2",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #view,#over{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#over,#film,#ouch,#play{pointer-events:none}
-#film{position:fixed;inset:-80px;opacity:.13;animation:film .6s steps(1) infinite}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(60,25,20,.42))}
-@keyframes film{0%{transform:none}17%{transform:translate(31px,-22px)}34%{transform:translate(-38px,14px)}50%{transform:translate(12px,41px)}67%{transform:translate(-20px,-37px)}84%{transform:translate(44px,25px)}}
+#over,#ouch,#play{pointer-events:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#15100f 34%,transparent 38%) 0 0/7px 7px;opacity:.3;-webkit-mask:radial-gradient(ellipse at center,transparent 62%,#000 125%);mask:radial-gradient(ellipse at center,transparent 62%,#000 125%)}
 #ouch{position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 140px 30px #c02a20}
-b.t,h1,h2,#banner b,#bname,#lvl,#time{font-family:Lobster,"Balsamiq Sans",cursive;font-weight:400}
+b.t,h1,h2,#banner b,#bname,#lvl,#time{font-family:"Russo One",sans-serif;font-weight:400}
 h1,h2,p,ul,dl,dd{margin:0;padding:0;list-style:none}
 svg{fill:var(--ink)}
-kbd{font:700 13px "Balsamiq Sans",sans-serif;background:var(--cream);border:2.5px solid var(--ink);border-radius:7px;padding:1px 7px;display:inline-block}
-button{font:700 18px "Balsamiq Sans",sans-serif;color:var(--ink);background:var(--cream);border:3.5px solid var(--ink);border-radius:14px 18px 13px 19px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+kbd{font:800 13px "Exo 2",sans-serif;background:var(--cream);border:2.5px solid var(--ink);border-radius:3px;padding:1px 7px;display:inline-block}
+button{font:800 18px "Exo 2",sans-serif;color:var(--ink);background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 button:hover{background:#fffaf0}button:active{transform:translateY(5px);box-shadow:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-button.go{background:var(--sun);font:400 30px Lobster,cursive;padding:10px 36px 14px}button.go:hover{background:#ffd05e}
+button.go{background:var(--sun);font:400 30px "Russo One",sans-serif;padding:10px 36px 14px}button.go:hover{background:#ffd05e}
 
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:max(24px,env(safe-area-inset-top)) max(5vw,20px,env(safe-area-inset-right)) max(4vh,20px,env(safe-area-inset-bottom)) max(5vw,20px,env(safe-area-inset-left));pointer-events:none}
 #title>*{pointer-events:auto}
-#title h1{position:absolute;top:max(6vh,env(safe-area-inset-top));font-size:clamp(64px,12vw,150px);line-height:1;color:var(--cream);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--ink));transform:rotate(-4deg);transform-origin:left}
-#title p{max-width:25em;font-size:18px;background:var(--cream);border:3.5px solid var(--ink);border-radius:18px 14px 20px 13px;padding:12px 18px}
+#title h1{position:absolute;top:max(6vh,env(safe-area-inset-top));font-family:"Dela Gothic One","Russo One",sans-serif;font-size:clamp(46px,9.4vw,124px);line-height:1;color:var(--sun);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--ink));transform:rotate(-4deg);transform-origin:left}
+#title p{max-width:25em;font-size:18px;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:12px 18px}
 #title .row{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
-#best{font-weight:700;background:var(--ink);color:var(--cream);padding:4px 12px;border-radius:10px}#best:empty{display:none}
-#how{display:flex;flex-wrap:wrap;gap:8px 16px;max-width:660px;background:rgba(255,243,214,.92);border-radius:14px;padding:10px 14px;font-size:14px}
+#best{font-weight:800;background:var(--ink);color:var(--cream);padding:4px 12px;border-radius:3px}#best:empty{display:none}
+#how{display:flex;flex-wrap:wrap;gap:8px 16px;max-width:660px;background:rgba(255,243,214,.92);border-radius:3px;padding:10px 14px;font-size:14px}
 #how li{display:flex;gap:6px;align-items:center}.touch #how{display:none}
 
 #play{position:fixed;inset:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #play>*{position:absolute}
-.bar{position:relative;height:24px;background:#6d4a42;border:3.5px solid var(--ink);border-radius:9px 12px 10px 13px;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--red)}.bar span{position:relative;display:block;text-align:center;font-weight:700;font-size:14px;line-height:17px;color:var(--cream);text-shadow:0 0 3px var(--ink),0 1px 2px var(--ink)}
+.bar{transform:skewX(-14deg);position:relative;height:24px;background:#6d4a42;border:3.5px solid var(--ink);border-radius:3px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--red)}.bar span{transform:skewX(14deg);position:relative;display:block;text-align:center;font-weight:800;font-size:14px;line-height:17px;color:var(--cream);text-shadow:0 0 3px var(--ink),0 1px 2px var(--ink)}
 #me{left:0;bottom:0;width:min(290px,44vw);display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 8px;align-items:center}
 #lvl{grid-row:span 2;width:54px;height:54px;border-radius:50%;background:var(--sun);border:3.5px solid var(--ink);display:grid;place-items:center;font-size:27px;line-height:1}
 #sh{background:#7fc4d8!important;height:6px;bottom:auto!important}
 #me .bar+.bar{height:12px}#xp{background:var(--sun)!important}
-#purse{left:0;top:0;display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px;background:var(--cream);border:3.5px solid var(--ink);border-radius:14px 17px 13px 18px;padding:3px 14px 3px 8px}
+#purse{left:0;top:0;display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:3px 14px 3px 8px}
 #purse svg{width:28px;height:28px;border-radius:50%;background:var(--sun);border:2.5px solid var(--ink);padding:3px}
-#quest{left:0;top:52px;max-width:min(300px,52vw);font-weight:700;font-size:15px;color:var(--cream);background:var(--ink);border-radius:9px;padding:4px 12px}
-#clock{right:0;top:0;width:172px;background:var(--cream);border:3.5px solid var(--ink);border-radius:15px 12px 17px 13px;padding:4px 12px 9px;text-align:center}
-#time{font-size:28px;line-height:1.1}#night{font-weight:700;font-size:14px;margin-bottom:4px}#clock .bar{height:12px}#nightbar{background:#6f4a7c!important}
+#quest{left:0;top:52px;max-width:min(300px,52vw);font-weight:800;font-size:15px;color:var(--cream);background:var(--ink);border-radius:3px;padding:4px 12px}
+#clock{right:0;top:0;width:172px;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:4px 12px 9px;text-align:center}
+#time{font-size:28px;line-height:1.1}#night{font-weight:800;font-size:14px;margin-bottom:4px}#clock .bar{height:12px}#nightbar{background:#6f4a7c!important}
 #bag{right:0;top:112px;width:172px;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
-#bag i{position:relative;width:34px;height:34px;border:2.5px solid var(--ink);border-radius:9px;padding:3px}#bag svg{display:block;width:100%;height:100%}
-#bag em{position:absolute;right:-5px;bottom:-6px;font:700 13px/16px "Balsamiq Sans";background:var(--ink);color:var(--cream);border-radius:6px;padding:0 4px}
+#bag i{position:relative;width:34px;height:34px;border:2.5px solid var(--ink);border-radius:3px;padding:3px}#bag svg{display:block;width:100%;height:100%}
+#bag em{position:absolute;right:-5px;bottom:-6px;font:800 13px/16px "Exo 2";background:var(--ink);color:var(--cream);border-radius:6px;padding:0 4px}
 #skills{right:0;bottom:0;display:flex;gap:9px}
-#skills div{position:relative;width:60px;height:60px;border:3.5px solid var(--ink);border-radius:15px 18px 14px 17px;background:var(--cream);display:grid;place-items:center;touch-action:none;pointer-events:auto}
-#skills svg{width:32px;color:var(--ink)}#skills u{position:absolute;inset:auto 0 0;background:rgba(43,26,22,.62);border-radius:9px}#skills b{position:absolute;font-size:25px;color:var(--cream);text-shadow:0 0 5px var(--ink)}
+#skills div{position:relative;width:60px;height:60px;border:3.5px solid var(--ink);border-radius:3px;background:var(--cream);display:grid;place-items:center;touch-action:none;pointer-events:auto}
+#skills svg{width:32px;color:var(--ink)}#skills u{position:absolute;inset:auto 0 0;background:rgba(43,26,22,.62);border-radius:3px}#skills b{position:absolute;font-size:25px;color:var(--cream);text-shadow:0 0 5px var(--ink)}
 #skills kbd{position:absolute;top:-15px;left:50%;transform:translateX(-50%);padding:0 6px}.hold{background:var(--sun)!important}
 #boss{top:0;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 390px));text-align:center}
 #bname{font-size:27px;line-height:1.15;color:var(--cream);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
-#use{left:50%;bottom:23%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;white-space:nowrap;background:var(--cream);border:3.5px solid var(--ink);border-radius:14px 18px 15px 17px;padding:8px 16px;font-weight:700;pointer-events:auto;cursor:pointer}
+#use{left:50%;bottom:23%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;white-space:nowrap;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:8px 16px;font-weight:800;pointer-events:auto;cursor:pointer}
 #usec{color:#8a5a10}#usec.poor{color:#b3261e}#usec:empty{display:none}
 #banner{position:fixed;left:16px;right:16px;top:23%;text-align:center;pointer-events:none;opacity:0}
-#banner b{display:block;font-size:clamp(36px,6.5vw,68px);line-height:1.05;color:var(--cream);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
-#banner span{display:inline-block;margin-top:8px;font-weight:700;background:var(--ink);color:var(--cream);padding:3px 14px;border-radius:9px}#banner span:empty{display:none}
+#banner b{color:var(--sun);font-family:"Dela Gothic One","Russo One",sans-serif!important;display:block;font-size:clamp(36px,6.5vw,68px);line-height:1.05;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#banner span{display:inline-block;margin-top:8px;font-weight:800;background:var(--ink);color:var(--cream);padding:3px 14px;border-radius:3px}#banner span:empty{display:none}
 #banner.on{animation:ban 3.4s both}@keyframes ban{0%{opacity:0;transform:scale(1.5) rotate(-3deg)}7%{opacity:1;transform:scale(.96)}11%,86%{opacity:1;transform:none}100%{opacity:0}}
-#got{left:50%;bottom:86px;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(360px,92vw);background:var(--cream);border:3.5px solid var(--ink);border-radius:17px 14px 18px 13px;padding:8px 14px 8px 8px;transform:translate(-50%,30px);opacity:0;transition:.2s}
-#got.on{opacity:1;transform:translate(-50%,0)}#got svg,#items svg{flex:none;width:42px;height:42px;border:2.5px solid var(--ink);border-radius:10px;padding:5px}#got span,#items span{display:block;font-size:14px}
+#got{left:50%;bottom:86px;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(360px,92vw);background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:8px 14px 8px 8px;transform:translate(-50%,30px);opacity:0;transition:.2s}
+#got.on{opacity:1;transform:translate(-50%,0)}#got svg,#items svg{flex:none;width:42px;height:42px;border:2.5px solid var(--ink);border-radius:3px;padding:5px}#got span,#items span{display:block;font-size:14px}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(43,26,22,.62);padding:16px;overflow:auto}
-.sheet>div{width:min(560px,100%);background:var(--cream);border:4.5px solid var(--ink);border-radius:26px 20px 28px 19px;padding:22px 26px 28px;box-shadow:0 9px 0 var(--ink)}
+.sheet>div{width:min(560px,100%);background:var(--cream);border:4.5px solid var(--ink);border-radius:3px;padding:22px 26px 28px;box-shadow:0 9px 0 var(--ink)}
 .sheet h2{font-size:46px;line-height:1.1}.sheet .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.sheet button.go{font-size:25px}
 #items{max-height:34vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}#items li{display:flex;gap:9px;align-items:center;line-height:1.25}
-label{display:flex;gap:12px;align-items:center;font-weight:700}input[type=range]{flex:1;height:44px;accent-color:var(--red)}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}#stats dd{font:400 32px/1 Lobster,cursive}#stats dt{font-size:14px}
+label{display:flex;gap:12px;align-items:center;font-weight:800}input[type=range]{flex:1;height:44px;accent-color:var(--red)}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}#stats dd{font:400 32px/1 "Russo One",sans-serif}#stats dt{font-size:14px}
 #stick,#hop,#halt{display:none}
 .touch #stick{display:block;position:fixed;width:120px;height:120px;margin:-60px;border:4px solid var(--ink);border-radius:50%;background:rgba(255,243,214,.35);opacity:0;pointer-events:none}
 #nub{position:absolute;inset:32px;border-radius:50%;background:var(--cream);border:4px solid var(--ink)}
@@ -79,13 +77,11 @@ label{display:flex;gap:12px;align-items:center;font-weight:700}input[type=range]
 .touch #skills kbd,.touch #use kbd{display:none}
 @media(max-width:720px){#boss{top:98px;width:min(300px,56%);left:0;transform:none}#bname{font-size:20px}#me{width:min(230px,42vw)}#bag{width:120px}#clock{width:128px;padding:3px 8px 8px}.touch #halt{right:138px}#skills div{width:52px;height:52px}.touch #me{bottom:auto;top:116px}.touch #boss{top:184px}#title p{font-size:16px;padding:8px 14px}#quest{font-size:14px}#got{bottom:170px}}
 @media(max-height:500px){#title h1{font-size:64px}#title p{display:none}#banner{top:16%}.touch #me{width:200px;bottom:auto;top:88px}}
-@media(prefers-reduced-motion:reduce){#film{animation:none}#banner.on{animation-name:none;opacity:1}}
-</style>
+@media(prefers-reduced-motion:reduce){</style>
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="vig"></div>
-<div id="film"></div>
 <canvas id="over"></canvas>
 <div id="ouch"></div>
 
@@ -112,7 +108,7 @@ label{display:flex;gap:12px;align-items:center;font-weight:700}input[type=range]
 <div id="banner"></div>
 
 <section id="pause" class="sheet" hidden><div>
-  <h2>Антракт</h2>
+  <h2>Привал</h2>
   <ul id="items"></ul>
   <label for="sens">Чутливість <input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
   <div class="row"><button class="go" id="resume">Далі</button><button id="mute"></button><button id="quit">На титул</button></div>
@@ -122,11 +118,11 @@ label{display:flex;gap:12px;align-items:center;font-weight:700}input[type=range]
   <div class="row"><button class="go" id="again">Ще раз</button><button id="more">Продовжити в ніч</button><button id="home">На титул</button></div>
 </div></section>
 
-<script>{const e=document.createElement('canvas');e.width=e.height=256;const c=e.getContext('2d'),d=c.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?30:255;d.data.set([v,v*.9,v*.8,Math.random()*150],i)}c.putImageData(d,0,0);document.getElementById('film').style.backgroundImage=`url(${e.toDataURL()})`}</script>
 <script src="lib/three.min.js"></script>
 <script src="js/data.js"></script>
+<script src="js/util.js"></script>
+<script src="js/models.js"></script>
 <script src="js/world.js"></script>
-<script src="js/draw.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
 </body>
