@@ -3,97 +3,124 @@
 <head>
 <meta charset="utf-8">
 <title>Ліхтарник</title>
-<meta name="claude:search" content="Браузерна 3D-гра українською: роглайк-шутер від третьої особи в коміксовому стилі з товстим чорнильним контуром і штрихуванням. Гравець керує ліхтарником, запалює три маяки на пустельному острові, збирає предмети, що підсилюють одне одного, і б’ється з босами, поки ніч стає складнішою. Керування з клавіатури або дотиком. Roguelike, third-person shooter, looter, survival, cel-shaded.">
+<meta name="claude:search" content="Браузерна 3D-гра українською: похмуре фентезі з реалістичною графікою, трасуванням променів, тінями й відображеннями. Роглайк-шутер від третьої особи: гравець несе ліхтар нічним островом із руїнами абатства, запалює три маяки, збирає предмети, що підсилюють одне одного, і б’ється з трьома босами. Можна грати вдвох із другом за кодом. Клавіатура або дотик. Dark fantasy, co-op, roguelike, third-person shooter, ray tracing, WebGL2.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Exo+2:wght@600;800&family=Russo+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:ital,wght@0,500;1,500&family=Forum&display=swap">
 <style>
-:root{color-scheme:light;--ink:#15100f;--cream:#f4e6c4;--sun:#ffb51f;--red:#e0382a;--teal:#1f8fa8}
+:root{color-scheme:dark;--bone:#d8cfbd;--dim:#8f8778;--ember:#d98a3a;--blood:#8e2118;--line:rgba(216,207,189,.22);--pit:rgba(9,9,11,.72)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:#f2cc92;overscroll-behavior:none}
-body{font:600 16px/1.4 "Exo 2",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#07080a;overscroll-behavior:none}
+body{font:500 16px/1.45 "Alegreya Sans",system-ui,sans-serif;color:var(--bone);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #view,#over{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #over,#ouch,#play{pointer-events:none}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#15100f 34%,transparent 38%) 0 0/7px 7px;opacity:.3;-webkit-mask:radial-gradient(ellipse at center,transparent 62%,#000 125%);mask:radial-gradient(ellipse at center,transparent 62%,#000 125%)}
-#ouch{position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 140px 30px #c02a20}
-b.t,h1,h2,#banner b,#bname,#lvl,#time{font-family:"Russo One",sans-serif;font-weight:400}
+#ouch{position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 150px 20px #5c0d08}
+h1,h2,#banner b,#bname,#lvl,#time{font-family:Forum,"Times New Roman",serif;font-weight:400}
 h1,h2,p,ul,dl,dd{margin:0;padding:0;list-style:none}
-svg{fill:var(--ink)}
-kbd{font:800 13px "Exo 2",sans-serif;background:var(--cream);border:2.5px solid var(--ink);border-radius:3px;padding:1px 7px;display:inline-block}
-button{font:800 18px "Exo 2",sans-serif;color:var(--ink);background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-button:hover{background:#fffaf0}button:active{transform:translateY(5px);box-shadow:none}
-button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-button.go{background:var(--sun);font:400 30px "Russo One",sans-serif;padding:10px 36px 14px}button.go:hover{background:#ffd05e}
+svg{fill:currentColor}
+kbd{font:700 13px "Alegreya Sans",sans-serif;color:var(--bone);background:rgba(9,9,11,.8);border:1px solid var(--line);border-radius:2px;padding:1px 7px;display:inline-block}
+button,select{font:500 17px "Alegreya Sans",sans-serif;color:var(--bone);background:var(--pit);border:1px solid var(--line);border-radius:2px;padding:9px 20px;min-height:46px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover,select:hover{border-color:var(--ember);background:rgba(40,26,16,.8)}button:active{background:rgba(70,40,18,.85)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+button.go{font:400 29px Forum,serif;color:#1a0f07;background:var(--ember);border-color:var(--ember);padding:7px 40px 9px}button.go:hover{background:#eba65a}
+label{display:flex;gap:12px;align-items:center}input[type=range]{flex:1;height:44px;accent-color:var(--ember)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--ember)}
 
-#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:max(24px,env(safe-area-inset-top)) max(5vw,20px,env(safe-area-inset-right)) max(4vh,20px,env(safe-area-inset-bottom)) max(5vw,20px,env(safe-area-inset-left));pointer-events:none}
-#title>*{pointer-events:auto}
-#title h1{position:absolute;top:max(6vh,env(safe-area-inset-top));font-family:"Dela Gothic One","Russo One",sans-serif;font-size:clamp(46px,9.4vw,124px);line-height:1;color:var(--sun);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--ink));transform:rotate(-4deg);transform-origin:left}
-#title p{max-width:25em;font-size:18px;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:12px 18px}
-#title .row{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
-#best{font-weight:800;background:var(--ink);color:var(--cream);padding:4px 12px;border-radius:3px}#best:empty{display:none}
-#how{display:flex;flex-wrap:wrap;gap:8px 16px;max-width:660px;background:rgba(255,243,214,.92);border-radius:3px;padding:10px 14px;font-size:14px}
-#how li{display:flex;gap:6px;align-items:center}.touch #how{display:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#07080a;padding:24px;text-align:center}
+#load h1{font-size:clamp(44px,8vw,84px);line-height:1}#load div{width:min(320px,70vw);height:2px;background:#24211d}#loadb{display:block;height:100%;width:0;background:var(--ember);transition:width .3s}#loadt{color:var(--dim);max-width:26em}
+#title{position:fixed;inset:0;background:linear-gradient(90deg,rgba(4,4,6,.86),rgba(4,4,6,.55) 24%,transparent 46%),radial-gradient(ellipse at 60% 45%,transparent 50%,rgba(3,3,5,.7) 115%);--u:min(1vw,1.72vh)}
+#title header{position:absolute;left:calc(var(--u)*4.4);top:calc(var(--u)*1.5);width:calc(var(--u)*33);text-align:center}
+#title header svg{position:absolute;inset:0;width:100%;overflow:visible}.crack{filter:drop-shadow(0 0 4px #ff2a14) drop-shadow(0 0 10px #b01205);animation:pulse 4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}
+#title h1{position:relative;margin-top:calc(var(--u)*4.7);font-size:calc(var(--u)*6.1);line-height:1;text-transform:uppercase;letter-spacing:-.01em;background:linear-gradient(#efe6d3 12%,#b7a88e 46%,#6d5f4c 60%,#cdbfa4 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px #000) drop-shadow(0 0 14px rgba(0,0,0,.9))}#title h1 i{font-style:normal;font-size:1.36em;line-height:.7}
+#title small{position:relative;display:block;margin-top:calc(var(--u)*.2);font:400 max(13px,calc(var(--u)*1.75))/1.2 Forum,serif;letter-spacing:.09em;color:#b3a58c;text-shadow:0 1px 5px #000}
+#menu{position:absolute;left:calc(var(--u)*5);top:calc(var(--u)*20.5);width:max(248px,calc(var(--u)*23))}
+#menu ul{padding-left:calc(var(--u)*1.1)}.rail{position:absolute;left:-2px;top:-5%;width:20px;height:110%;overflow:visible}
+#menu::before,#menu::after{content:"";position:absolute;left:1px;width:13px;height:13px;border:1px solid #8b7a63;transform:rotate(45deg);background:#0b0a0b}#menu::before{top:-7%}#menu::after{bottom:-7%}
+#menu li{border-bottom:1px solid;border-image:linear-gradient(90deg,rgba(139,122,99,.65),rgba(139,122,99,.12)) 1}
+#menu button{position:relative;display:flex;align-items:center;gap:calc(var(--u)*2.1);width:100%;min-height:max(44px,calc(var(--u)*3.3));padding:0 14px 0 10px;border:0;background:none;color:#b8ad99;font:500 max(17px,calc(var(--u)*1.72))/1 Alegreya,Georgia,serif;text-align:left;text-shadow:0 1px 4px #000;white-space:nowrap}
+#menu svg{flex:none;width:max(24px,calc(var(--u)*2.3));color:#9c8a70}#menu button>*{position:relative;z-index:1}
+#menu button::before{content:"";position:absolute;inset:3px calc(var(--u)*-5) 3px calc(var(--u)*-4.4);opacity:0;transition:opacity .16s;background:linear-gradient(90deg,transparent,rgba(196,28,14,.92) 17%,rgba(142,18,9,.82) 48%,transparent),linear-gradient(90deg,transparent 4%,#ff6a4a 20%,#e02a14 55%,transparent 96%) top/100% 1px no-repeat,linear-gradient(90deg,transparent 4%,#ff6a4a 20%,#e02a14 55%,transparent 96%) bottom/100% 1px no-repeat;-webkit-mask:linear-gradient(#000,#000);filter:drop-shadow(0 0 7px rgba(255,44,18,.75));clip-path:polygon(0 48%,8% 42%,12% 20%,15% 34%,18% 0,96% 0,91% 30%,100% 44%,93% 62%,97% 100%,18% 100%,16% 72%,11% 84%,9% 56%)}
+#menu .on{color:#fff3df}#menu .on svg{color:#ffe0bd;filter:drop-shadow(0 0 5px #ff5a30)}#menu .on::before{opacity:1}#menu button:focus-visible{outline:none}#menu button:active{background:none}
+#menu button:disabled{opacity:.36;cursor:default}
+#title footer{position:absolute;left:calc(var(--u)*3);bottom:calc(var(--u)*3.4);width:max(250px,calc(var(--u)*25));text-align:center}
+#title footer p{padding:9px 6px;font:italic 500 max(15px,calc(var(--u)*1.32))/1.2 Alegreya,serif;color:#a99c86;border:1px solid;border-width:1px 0;border-image:linear-gradient(90deg,transparent,#8b7a63 22%,#8b7a63 78%,transparent) 1}
+#title footer::before{content:"";position:absolute;left:50%;top:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);border:1px solid #8b7a63;background:#0b0a0b}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+#best{display:block;margin-top:8px;color:#c98a4a;font-size:15px}#best:empty{display:none}
+.hint{color:#a39a89;margin-top:14px}#credits p{margin-top:12px}
+#how{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px;color:#b9b09f;margin-top:16px}#how li{display:flex;gap:6px;align-items:center}.touch #how{display:none}
+#coop p{margin-top:10px}#coop label{margin:16px 0 7px}#coop textarea{display:block;width:100%;resize:none;margin-bottom:10px;padding:9px 11px;font:13px/1.4 ui-monospace,monospace;color:var(--bone);background:#0a0a0c;border:1px solid var(--line);border-radius:2px;word-break:break-all;-webkit-user-select:text;user-select:text}#coop input{display:block;width:100%;max-width:300px;margin-bottom:12px;padding:10px 14px;font:30px/1.2 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--bone);background:#0a0a0c;border:1px solid var(--line);border-radius:2px;-webkit-user-select:text;user-select:text}#coop button:disabled{opacity:.45}#coop input:focus-visible,#coop textarea:focus-visible{outline:2px solid var(--ember)}#c-ready{margin-top:18px}#coopmsg{color:#e0b45c;min-height:1.5em}#coopmsg.bad{color:#d2604e}
+#slots{display:grid;gap:10px;margin-top:16px}#slots button{width:100%;text-align:left}#slots b{display:block;font:400 21px/1.2 Forum,serif}#slots span{font-size:15px;color:#b9b09f}
+@media(max-aspect-ratio:1/1){#title{--u:1.72vw;background:linear-gradient(180deg,rgba(4,4,6,.75),transparent 34%,transparent 40%,rgba(4,4,6,.86) 66%)}#title header{left:50%;transform:translateX(-50%);width:calc(var(--u)*46);top:max(12px,env(safe-area-inset-top))}#title h1{font-size:calc(var(--u)*8.6);margin-top:calc(var(--u)*6.6)}#menu{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));left:26px}#title footer{left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom))}}
+@media(max-height:480px){#menu{top:calc(var(--u)*17)}#menu button{min-height:34px}#title footer{display:none}}
 
-#play{position:fixed;inset:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#play{position:fixed;inset:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-shadow:0 1px 5px #000}
 #play>*{position:absolute}
-.bar{transform:skewX(-14deg);position:relative;height:24px;background:#6d4a42;border:3.5px solid var(--ink);border-radius:3px;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--red)}.bar span{transform:skewX(14deg);position:relative;display:block;text-align:center;font-weight:800;font-size:14px;line-height:17px;color:var(--cream);text-shadow:0 0 3px var(--ink),0 1px 2px var(--ink)}
-#me{left:0;bottom:0;width:min(290px,44vw);display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 8px;align-items:center}
-#lvl{grid-row:span 2;width:54px;height:54px;border-radius:50%;background:var(--sun);border:3.5px solid var(--ink);display:grid;place-items:center;font-size:27px;line-height:1}
-#sh{background:#7fc4d8!important;height:6px;bottom:auto!important}
-#me .bar+.bar{height:12px}#xp{background:var(--sun)!important}
-#purse{left:0;top:0;display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:3px 14px 3px 8px}
-#purse svg{width:28px;height:28px;border-radius:50%;background:var(--sun);border:2.5px solid var(--ink);padding:3px}
-#quest{left:0;top:52px;max-width:min(300px,52vw);font-weight:800;font-size:15px;color:var(--cream);background:var(--ink);border-radius:3px;padding:4px 12px}
-#clock{right:0;top:0;width:172px;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:4px 12px 9px;text-align:center}
-#time{font-size:28px;line-height:1.1}#night{font-weight:800;font-size:14px;margin-bottom:4px}#clock .bar{height:12px}#nightbar{background:#6f4a7c!important}
-#bag{right:0;top:112px;width:172px;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
-#bag i{position:relative;width:34px;height:34px;border:2.5px solid var(--ink);border-radius:3px;padding:3px}#bag svg{display:block;width:100%;height:100%}
-#bag em{position:absolute;right:-5px;bottom:-6px;font:800 13px/16px "Exo 2";background:var(--ink);color:var(--cream);border-radius:6px;padding:0 4px}
+.bar{position:relative;height:16px;background:rgba(9,9,11,.7);border:1px solid var(--line);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#a92c20,#64130d)}.bar span{position:relative;display:block;text-align:center;font-weight:700;font-size:13px;line-height:14px}
+#me{left:0;bottom:0;width:min(300px,44vw);display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center}
+#lvl{grid-row:span 2;font-size:42px;line-height:1;text-align:center;color:#e9dfca}
+#sh{background:#7f9db5!important;height:3px;bottom:auto!important}
+#me .bar+.bar{height:5px}#xp{background:var(--ember)!important}
+#purse{left:0;top:0;display:flex;align-items:center;gap:8px;font:400 27px/1 Forum,serif;color:#e0b45c}
+#purse svg{width:20px;height:20px}
+#quest{left:0;top:36px;max-width:min(300px,52vw);font-size:16px}
+#clock{right:0;top:0;width:170px;text-align:right}
+#time{font-size:31px;line-height:1}#night{font-size:15px;margin:2px 0 5px}#clock .bar{height:4px}#nightbar{background:#a0382a!important}
+#bag{right:0;top:76px;width:180px;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+#bag i{position:relative;width:32px;height:32px;padding:5px;background:var(--pit);border:1px solid var(--line)}#bag svg{display:block;width:100%;height:100%}
+#bag em{position:absolute;right:1px;bottom:-1px;font:700 13px/15px "Alegreya Sans";color:var(--bone);text-shadow:0 0 3px #000,0 0 3px #000}
 #skills{right:0;bottom:0;display:flex;gap:9px}
-#skills div{position:relative;width:60px;height:60px;border:3.5px solid var(--ink);border-radius:3px;background:var(--cream);display:grid;place-items:center;touch-action:none;pointer-events:auto}
-#skills svg{width:32px;color:var(--ink)}#skills u{position:absolute;inset:auto 0 0;background:rgba(43,26,22,.62);border-radius:3px}#skills b{position:absolute;font-size:25px;color:var(--cream);text-shadow:0 0 5px var(--ink)}
-#skills kbd{position:absolute;top:-15px;left:50%;transform:translateX(-50%);padding:0 6px}.hold{background:var(--sun)!important}
-#boss{top:0;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 390px));text-align:center}
-#bname{font-size:27px;line-height:1.15;color:var(--cream);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
-#use{left:50%;bottom:23%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;white-space:nowrap;background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:8px 16px;font-weight:800;pointer-events:auto;cursor:pointer}
-#usec{color:#8a5a10}#usec.poor{color:#b3261e}#usec:empty{display:none}
-#banner{position:fixed;left:16px;right:16px;top:23%;text-align:center;pointer-events:none;opacity:0}
-#banner b{color:var(--sun);font-family:"Dela Gothic One","Russo One",sans-serif!important;display:block;font-size:clamp(36px,6.5vw,68px);line-height:1.05;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
-#banner span{display:inline-block;margin-top:8px;font-weight:800;background:var(--ink);color:var(--cream);padding:3px 14px;border-radius:3px}#banner span:empty{display:none}
-#banner.on{animation:ban 3.4s both}@keyframes ban{0%{opacity:0;transform:scale(1.5) rotate(-3deg)}7%{opacity:1;transform:scale(.96)}11%,86%{opacity:1;transform:none}100%{opacity:0}}
-#got{left:50%;bottom:86px;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(360px,92vw);background:var(--cream);border:3.5px solid var(--ink);border-radius:3px;padding:8px 14px 8px 8px;transform:translate(-50%,30px);opacity:0;transition:.2s}
-#got.on{opacity:1;transform:translate(-50%,0)}#got svg,#items svg{flex:none;width:42px;height:42px;border:2.5px solid var(--ink);border-radius:3px;padding:5px}#got span,#items span{display:block;font-size:14px}
-.sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(43,26,22,.62);padding:16px;overflow:auto}
-.sheet>div{width:min(560px,100%);background:var(--cream);border:4.5px solid var(--ink);border-radius:3px;padding:22px 26px 28px;box-shadow:0 9px 0 var(--ink)}
-.sheet h2{font-size:46px;line-height:1.1}.sheet .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.sheet button.go{font-size:25px}
-#items{max-height:34vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}#items li{display:flex;gap:9px;align-items:center;line-height:1.25}
-label{display:flex;gap:12px;align-items:center;font-weight:800}input[type=range]{flex:1;height:44px;accent-color:var(--red)}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}#stats dd{font:400 32px/1 "Russo One",sans-serif}#stats dt{font-size:14px}
+#skills div{position:relative;width:56px;height:56px;border:1px solid var(--line);background:var(--pit);display:grid;place-items:center;touch-action:none;pointer-events:auto;overflow:visible}
+#skills svg{width:28px;color:var(--bone)}#skills u{position:absolute;inset:auto 0 0;background:rgba(0,0,0,.72)}#skills b{position:absolute;font:400 25px Forum,serif}
+#skills kbd{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:0 6px;text-shadow:none}.hold{border-color:var(--ember)!important;background:rgba(90,50,18,.8)!important}
+#boss{top:4px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 420px));text-align:center}
+#boss .bar{height:9px}#bname{font-size:29px;line-height:1.2}
+#use{left:50%;bottom:22%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;white-space:nowrap;background:var(--pit);border:1px solid var(--line);padding:9px 16px;font-size:17px;pointer-events:auto;cursor:pointer}
+#usec{color:#e0b45c}#usec.poor{color:#d2604e}#usec:empty{display:none}
+#banner{position:fixed;left:16px;right:16px;top:25%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 24px #000,0 0 6px #000}
+#banner b{display:block;font-size:clamp(38px,6.4vw,76px);line-height:1.05;color:#e9dfca}
+#banner span{display:block;margin-top:8px;font-size:19px}
+#banner.on{animation:ban 4s both}@keyframes ban{0%{opacity:0;filter:blur(8px)}14%,78%{opacity:1;filter:none}100%{opacity:0}}
+#got{left:50%;bottom:84px;display:flex;gap:12px;align-items:center;width:max-content;max-width:min(370px,92vw);background:var(--pit);border:1px solid var(--line);padding:9px 16px 9px 10px;transform:translate(-50%,16px);opacity:0;transition:.25s}
+#got.on{opacity:1;transform:translate(-50%,0)}#got svg,#items svg{flex:none;width:38px;height:38px;padding:4px}#got b,#items b{font:400 20px/1.2 Forum,serif}#got span,#items span{display:block;font-size:15px;color:#b9b09f}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,5,7,.66);padding:16px;overflow:auto}
+.sheet>div{width:min(620px,100%);background:rgba(13,13,15,.94);border:1px solid var(--line);padding:26px 30px 30px}
+.sheet h2{font-size:52px;line-height:1.05;color:#e9dfca}.sheet .row{margin-top:18px}
+#items{max-height:32vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0}#items li{display:flex;gap:9px;align-items:center;line-height:1.25}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}#stats dd{font:400 36px/1 Forum,serif}#stats dt{color:var(--dim)}
 #stick,#hop,#halt{display:none}
-.touch #stick{display:block;position:fixed;width:120px;height:120px;margin:-60px;border:4px solid var(--ink);border-radius:50%;background:rgba(255,243,214,.35);opacity:0;pointer-events:none}
-#nub{position:absolute;inset:32px;border-radius:50%;background:var(--cream);border:4px solid var(--ink)}
-.touch #hop,.touch #halt{display:block;pointer-events:auto;padding:4px 12px}.touch #hop{right:0;bottom:84px;width:92px;height:66px;font-size:15px}.touch #halt{right:182px;top:0}
+.touch #stick{display:block;position:fixed;width:120px;height:120px;margin:-60px;border:1px solid var(--line);border-radius:50%;background:rgba(9,9,11,.35);opacity:0;pointer-events:none}
+#nub{position:absolute;inset:34px;border-radius:50%;background:rgba(216,207,189,.35)}
+.touch #hop,.touch #halt{display:block;pointer-events:auto;padding:4px 12px}.touch #hop{right:0;bottom:72px;width:92px;height:62px}.touch #halt{right:182px;top:0}
 .touch #skills kbd,.touch #use kbd{display:none}
-@media(max-width:720px){#boss{top:98px;width:min(300px,56%);left:0;transform:none}#bname{font-size:20px}#me{width:min(230px,42vw)}#bag{width:120px}#clock{width:128px;padding:3px 8px 8px}.touch #halt{right:138px}#skills div{width:52px;height:52px}.touch #me{bottom:auto;top:116px}.touch #boss{top:184px}#title p{font-size:16px;padding:8px 14px}#quest{font-size:14px}#got{bottom:170px}}
-@media(max-height:500px){#title h1{font-size:64px}#title p{display:none}#banner{top:16%}.touch #me{width:200px;bottom:auto;top:88px}}
-@media(prefers-reduced-motion:reduce){</style>
+@media(max-width:720px){#boss{top:94px;width:min(300px,56%);left:0;transform:none}#bname{font-size:22px;text-align:left}#me{width:min(230px,42vw)}#bag{width:120px}#clock{width:128px}.touch #halt{right:0;top:auto;bottom:142px;width:92px}#skills div{width:50px;height:50px}.touch #me{bottom:auto;top:84px}.touch #boss{top:142px}#quest{font-size:15px}#got{bottom:150px}.sheet>div{padding:20px}}
+@media(max-height:500px){#banner{top:16%}.touch #me{width:200px;bottom:auto;top:78px}}
+@media(prefers-reduced-motion:reduce){.crack{animation:none}#banner.on{animation-duration:4s}}
+</style>
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="vig"></div>
 <canvas id="over"></canvas>
 <div id="ouch"></div>
 
-<section id="title">
-  <h1>Ліхтарник</h1>
-  <p>На Острові Трьох Маяків згасло світло. Збирай скарби, запалюй маяки й поспішай: з кожною хвилиною ніч лютішає.</p>
-  <div class="row"><button class="go" id="start">Грати</button><span id="best"></span></div>
-  <ul id="how"></ul>
+<section id="load"><h1>Ліхтарник</h1><div><i id="loadb"></i></div><p id="loadt">Відчиняємо браму</p></section>
+
+<section id="title" hidden>
+  <header><svg viewBox="0 0 480 230" aria-hidden="true"><g fill="none" stroke="#a81d12" stroke-width="1.600" class="crack"><path d="M150 96L118 90 104 100 78 88 60 97 34 84 12 92M118 90L100 74 82 78 66 62M104 100L90 118 62 122 48 140 26 142M150 120L126 134 112 130 92 152M330 100L356 92 374 102 398 90 420 98 446 86M374 102L386 122 410 126 424 142M356 92L370 74 394 72"/></g><g fill="none" stroke="#8b7a63" stroke-width="1.200"><circle cx="240" cy="112" r="74"/><circle cx="240" cy="112" r="66" stroke-dasharray="2 6"/><path d="M166 112h-14M328 112h-14M188 60l-9-9M292 60l9-9M188 164l-9 9M292 164l9 9"/></g><path fill="#9c8a70" d="M240 0l6 34 9 6-10 6-5 20-5-20-10-6 9-6zM240 262l5-34 8-6-9-5-4-17-4 17-9 5 8 6z"/></svg><h1><i>Л</i>іхтарник</h1><small>Острів Трьох Маяків</small></header>
+  <nav id="menu" aria-label="Головне меню"><svg class="rail" viewBox="0 0 24 320" preserveAspectRatio="none" aria-hidden="true"><path d="M9 14V306M14 24V296" fill="none" stroke="#7d6a50" stroke-width="1"/></svg><ul>
+    <li><button data-a="cont"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1"/></svg><span>Продовжити</span></button></li>
+    <li><button data-a="fresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1h2l.6 5.4 3.6.4v1.7l-3.5.4L13 21l-1 2-1-2-.7-12.1-3.5-.4V6.800l3.6-.4z"/></svg><span id=fresh>Нова гра</span></button></li>
+<li><button data-a="coop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2a3 3 0 110 6 3 3 0 010-6zM16 4a2.700 2.700 0 110 5.400A2.700 2.700 0 0116 4zM2 22c0-8 2-12.500 6-12.500s6 4.500 6 12.500zM15.500 22c0-4.500-.6-8-2-10.500 5-2 8 2.500 8 10.500z"/></svg><span>Грати з другом</span></button></li>
+        <li><button data-a="saves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 2v16H7l-3-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6.500l1.300 3.700 3.700 1.300-3.700 1.300L12 16.500l-1.300-3.700L7 11.500l3.700-1.300zM7 18.500h10v1H7z"/></svg><span>Завантажити гру</span></button></li>
+    <li><button data-a="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2"/><path d="M12 1v22M1 12h22M4.200 4.200l15.600 15.600M19.800 4.200L4.200 19.800" stroke="currentColor" stroke-width="1.300"/></svg><span>Налаштування</span></button></li>
+    <li><button data-a="credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13c-2 2-2 4 0 6s2 5 0 7l2 5H7c2-2 2-4 0-6S5 8 7 6z" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M9.500 8h6v1.200h-6zM10 11.500h6v1.200h-6zM10.500 15h6v1.200h-6z"/></svg><span>Автори</span></button></li>
+    <li><button data-a="bye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V9l7-7 7 7v13z" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M9 21v-8.500l3-3.500 3 3.500V21h-1.500v-7L12 12l-1.500 2v7zM3 21h18v1.500H3z"/></svg><span>Вийти</span></button></li>
+    </ul></nav>
+  <footer><p>Зроби ще крок у темряву…</p><span id="best"></span></footer>
 </section>
 
 <div id="play" hidden>
-  <div id="purse"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><span id="gold">0</span></div>
+  <div id="purse"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l4 6-4 6-4-6z" fill-rule="evenodd"/></svg><span id="gold">0</span></div>
   <div id="quest"></div>
   <div id="clock"><div id="time">0:00</div><div id="night"></div><div class="bar"><i id="nightbar"></i></div></div>
   <div id="bag"></div>
@@ -110,20 +137,54 @@ label{display:flex;gap:12px;align-items:center;font-weight:800}input[type=range]
 <section id="pause" class="sheet" hidden><div>
   <h2>Привал</h2>
   <ul id="items"></ul>
-  <label for="sens">Чутливість <input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
-  <div class="row"><button class="go" id="resume">Далі</button><button id="mute"></button><button id="quit">На титул</button></div>
+  <label>Чутливість <input class="sens" type="range" min=".3" max="2.5" step=".1"></label>
+  <div class="row"><select class="qsel" aria-label="Якість графіки"></select><label><input type="checkbox" class="rsel"> Трасування променів</label><button class="mute"></button></div>
+  <div class="row"><button class="go" id="resume">Далі</button><button id="quit">На титул</button></div>
 </div></section>
 <section id="end" class="sheet" hidden><div>
   <h2 id="endt"></h2><p id="ends"></p><dl id="stats"></dl>
-  <div class="row"><button class="go" id="again">Ще раз</button><button id="more">Продовжити в ніч</button><button id="home">На титул</button></div>
+  <div class="row"><button class="go" id="again">Ще раз</button><button id="more">Лишитися в ночі</button><button id="home">На титул</button></div>
 </div></section>
 
+<section id="settings" class="sheet" hidden><div>
+  <h2>Налаштування</h2>
+  <label>Чутливість <input class="sens" type="range" min=".3" max="2.5" step=".1"></label>
+  <div class="row"><select class="qsel" aria-label="Якість графіки"></select><label><input type="checkbox" class="rsel"> Трасування променів</label><button class="mute"></button></div>
+  <p class="hint">Трасування рахує справжні тіні, відображення й відбите світло. Якщо гра гальмує, знизь якість або вимкни його клавішею T.</p>
+  <ul id="how"></ul>
+  <div class="row"><button class="back">Назад</button></div>
+</div></section>
+<section id="coop" class="sheet" hidden><div>
+  <h2>Грати з другом</h2>
+  <div id="c-pick"><p>Двоє ліхтарників на одному острові. Предмети отримують обидва, а пораненого можна підняти.</p><div class="row"><button id="c-make">Запросити друга</button><button id="c-enter">У мене є код</button></div></div>
+  <div id="c-host" hidden><label for="c-offer">1. Надішли другові цей код</label><textarea id="c-offer" readonly rows="3"></textarea><button id="c-copy1">Скопіювати</button><label for="c-ans">2. Встав код, який він поверне</label><textarea id="c-ans" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="c-link">З’єднатися</button></div>
+  <div id="c-join" hidden><label for="c-in">1. Встав код від друга</label><textarea id="c-in" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="c-next">Далі</button><div id="c-back" hidden><label for="c-reply">2. Надішли йому цю відповідь</label><textarea id="c-reply" readonly rows="3"></textarea><button id="c-copy2">Скопіювати</button></div></div>
+  <div id="c-rhost" hidden><label for="c-code">Скажи другові цей код</label><input id="c-code" readonly><button id="c-copy3">Скопіювати</button></div>
+  <form id="c-rgo"><div id="c-rjoin" hidden><label for="c-rin">Код від друга</label><input id="c-rin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button id="c-rbtn">Приєднатися</button></div></form>
+  <div id="c-ready" hidden><button class="go" id="c-go">Вирушити</button></div>
+  <p id="coopmsg" role="status"></p>
+  <p class="hint" id="c-ip">Браузери з’єднуються напряму, тому ви бачите IP-адреси одне одного. Не закривайте гру, поки обмінюєтеся кодами.</p>
+  <div class="row"><button class="back">Назад</button></div>
+</div></section>
+<section id="saves" class="sheet" hidden><div><h2>Завантажити гру</h2><ul id="slots"></ul><div class="row"><button class="back">Назад</button></div></div></section>
+<section id="credits" class="sheet" hidden><div>
+  <h2>Автори</h2>
+  <p>Гру, моделі, текстури, рендер і звук створив Claude Code за задумом автора проєкту.</p>
+  <p class="hint">Three.js r160, ліцензія MIT. Шрифти Forum та Alegreya, ліцензія OFL.</p>
+  <div class="row"><button class="back">Назад</button></div>
+</div></section>
+<section id="bye" class="sheet" hidden><div><h2>Ліхтар згас</h2><p>Забіг збережено. Вкладку можна закрити.</p><div class="row"><button class="back">Повернутися</button></div></div></section>
+
 <script src="lib/three.min.js"></script>
+<script src="assets/textures.js"></script>
+<script src="assets/models.js"></script>
 <script src="js/data.js"></script>
 <script src="js/util.js"></script>
-<script src="js/models.js"></script>
+<script src="js/render.js"></script>
 <script src="js/world.js"></script>
+<script src="js/models.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/net.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

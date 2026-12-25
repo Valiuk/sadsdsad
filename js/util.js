@@ -1,5 +1,6 @@
 'use strict';
-const INK_HEX = 0x15100f;
+const $ = id => document.getElementById(id);
+const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Допоміжна математика.
 
 const TAU = Math.PI * 2, PI2 = Math.PI / 2;

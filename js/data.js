@@ -3,9 +3,9 @@
 
 // Рідкість: 0 — звичайний, 1 — незвичайний, 2 — легендарний
 const RARITY = [
-  { name: 'Звичайний', color: '#e9e2cf' },
-  { name: 'Незвичайний', color: '#4fc3e8' },
-  { name: 'Легендарний', color: '#ff8a1f' },
+  { name: 'Звичайний', color: '#b9b2a2' },
+  { name: 'Незвичайний', color: '#6f9fc4' },
+  { name: 'Легендарний', color: '#d98a3a' },
 ];
 
 // icon — вміст SVG 24×24
@@ -25,7 +25,7 @@ const ITEMS = {
   bloom:   { r: 1, name: 'Порохова квітка', desc: 'Убитий ворог вибухає на 180% шкоди', icon: '<path d="M12 1l3 6 7-2-3 7 3 7-7-2-3 6-3-6-7 2 3-7-3-7 7 2zm0 8a3 3 0 100 6 3 3 0 000-6z" fill-rule="evenodd"/>' },
   glass:   { r: 1, name: 'Поспішний годинник', desc: '−12% перезарядки вмінь', icon: '<path d="M4 1h16v3h-2c0 4-2 6-4 8 2 2 4 4 4 8h2v3H4v-3h2c0-4 2-6 4-8-2-2-4-4-4-8H4z"/>' },
   mirror:  { r: 1, name: 'Дзеркальний щиток', desc: '+32 щита, що відновлюється поза боєм', icon: '<path d="M12 1l9 3v8c0 6-4 9-9 11-5-2-9-5-9-11V4zm0 4L7 7v5l9-6z" fill-rule="evenodd"/>' },
-  swarm:   { r: 1, name: 'Рій світляків', desc: '11% шансу випустити самонавідного світляка', icon: '<path d="M7 3a4 4 0 110 8 4 4 0 010-8zm10 4a3 3 0 110 6 3 3 0 010-6zm-6 7a4 4 0 110 8 4 4 0 010-8z"/>' },
+  swarm:   { r: 1, name: 'Рій душ', desc: '11% шансу випустити самонавідну душу', icon: '<path d="M7 3a4 4 0 110 8 4 4 0 010-8zm10 4a3 3 0 110 6 3 3 0 010-6zm-6 7a4 4 0 110 8 4 4 0 010-8z"/>' },
   heart:   { r: 2, name: 'Серце маяка', desc: 'Повертає до життя. Згорає після використання', icon: '<path d="M9 2h6l1 5h-1l2 13h2v2H5v-2h2L9 7H8zM1 5l5-1v2zm22 0l-5-1v2z"/>' },
   moon:    { r: 2, name: 'Уламок місяця', desc: 'Влучання вибухають, 45% шкоди довкола', icon: '<path d="M15 1a11 11 0 100 22C8 19 8 5 15 1zm3 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>' },
   twin:    { r: 2, name: 'Друга тінь', desc: 'Основна атака повторюється на 60% шкоди', icon: '<path d="M8 2a4 4 0 110 8 4 4 0 010-8zM1 22c0-7 3-10 7-10s7 3 7 10zM16 4a3 3 0 110 6zM17 22c0-4-1-7-2-9 5 0 8 3 8 9z"/>' },
@@ -44,27 +44,22 @@ const HERO = {
 
 // size — висота моделі, y — висота центра тіла над землею, fly — висота польоту
 const FOES = {
-  beetle: { name: 'Короїд', hp: 62, dmg: 12, speed: 6.6, r: 1.1, cost: 8, y: 1, size: 2.2 },
-  moth: { name: 'Попільна міль', hp: 38, dmg: 8, speed: 6, r: 1.1, cost: 9, fly: 5, y: 0, size: 2.4 },
-  snail: { name: 'Мортирний слимак', hp: 105, dmg: 16, speed: 2.6, r: 1.4, cost: 14, y: 1.5, size: 3.9 },
-  stag: { name: 'Рогач', hp: 400, dmg: 26, speed: 5.2, r: 2, cost: 42, y: 2.5, size: 5.4, min: 2 },
-  queen: { name: 'Попільна Матка', sub: 'володарка гардеробів', hp: 1900, dmg: 15, speed: 9, r: 3, cost: 160, fly: 9, y: 0, size: 8, boss: 1 },
-  elder: { name: 'Дід-Рогач', sub: 'сторож трухлявого пня', hp: 2300, dmg: 22, speed: 6, r: 3.4, cost: 170, y: 4.6, size: 9.6, boss: 1 },
-  snuffer: { name: 'Пан Гасильник', sub: 'той, хто гасить усе', hp: 3100, dmg: 22, speed: 5, r: 3, cost: 220, y: 5.2, size: 11.8, boss: 1 },
+  beetle: { name: 'Гнилець', hp: 62, dmg: 12, speed: 6.6, r: 1, cost: 8, y: 1.2, size: 2.2 },
+  moth: { name: 'Плакальниця', hp: 38, dmg: 8, speed: 6, r: 1.1, cost: 9, fly: 4, y: 0, size: 2.6 },
+  snail: { name: 'Дзвонар', hp: 105, dmg: 16, speed: 2.6, r: 1.4, cost: 14, y: 1.7, size: 3.5 },
+  stag: { name: 'Рогатий лицар', hp: 400, dmg: 26, speed: 5.2, r: 1.8, cost: 42, y: 2.4, size: 4.9, min: 2 },
+  queen: { name: 'Матір Попелу', sub: 'вона оплакує всіх, кого спалила', hp: 1900, dmg: 15, speed: 9, r: 2.8, cost: 160, fly: 8, y: 0, size: 7.5, boss: 1 },
+  elder: { name: 'Старий Ловчий', sub: 'він забув, на кого полює', hp: 2300, dmg: 22, speed: 6, r: 3, cost: 170, y: 4.2, size: 8.8, boss: 1 },
+  snuffer: { name: 'Гасильник', sub: 'після нього не лишається навіть диму', hp: 3100, dmg: 22, speed: 5, r: 2.9, cost: 220, y: 5.2, size: 11, boss: 1 },
 };
 const BOSSES = ['queen', 'elder', 'snuffer'];
 
 const ELITES = {
-  ember: { name: 'Жаринний', color: 0xff8a5a },
-  frost: { name: 'Крижаний', color: 0x8fd8ff },
+  ember: { name: 'Жаринний', color: 0xffa070 },
+  frost: { name: 'Крижаний', color: 0x9fd0ff },
 };
 
-// Єдина карта. Острів поступово переходить від передвечір’я до ночі.
-const MAP = {
-  name: 'Острів Трьох Маяків', seed: 41,
-  ground: [0xc98f48, 0x9c9a45, 0xe6bd7a], rock: 0xc0613a,
-  day: { top: 0x2f8fae, mid: 0xf0c878, low: 0xffe6ac, tint: 0xffffff },
-  night: { top: 0x1a1f4a, mid: 0x7a3f78, low: 0xe8784a, tint: 0x9a92cc },
-};
+// Єдина карта. З плином ночі місяць над островом наливається кров’ю.
+const MAP = { name: 'Острів Трьох Маяків', seed: 41 };
 
 const NIGHT = ['Присмерк', 'Вечір', 'Пізній вечір', 'Північ', 'Глупа ніч', 'Чорна година', 'Темрява дивиться', 'Без світанку'];
