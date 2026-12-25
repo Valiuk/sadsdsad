@@ -399,11 +399,12 @@ function titleShot() {
 let last = 0, slow = 0, frames = 0, auto = true, rt = 1, ready = false;
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = Math.min(raw, .05); last = now; const live = mode === 'play' || Net.on && (mode === 'pause' || mode === 'over' && !G.ended); if (live || mode !== 'pause') T += dt;
-  if (mode === 'title') titleShot(); else { if (live) { step(dt); if (G) ui(); } camera(dt); }
+  if (mode === 'title') titleShot(); else { if (live) { const n = Net.on ? clamp(Math.ceil(raw / .05), 1, 5) : 1, d = Net.on ? Math.min(raw, .25) / n : dt; for (let i = 0; i < n && G; i++) step(d); if (G) ui(); } camera(dt); }
   const q = live || mode === 'over' ? dt : 0; render(mode === 'title' ? dt : q); mode === 'title' ? crowsDraw() : overlay(q);
   // Автоматична якість: спершу роздільність, далі рівень
-  if (!auto || document.hidden || raw > 1) return void (slow = frames = 0); slow += raw; if (++frames < 45) return; const f = slow / frames; slow = frames = 0;
-  if (f > 1 / 38) { if (gfx.k > .72) gfx.k *= .85; else if (gfx.q) { gfx.q--; gfx.k = 1; } else if (gfx.k > .5) gfx.k *= .88; else return; resize(); quality(); } else if (f < 1 / 56 && gfx.k < 1 && Math.random() < .12) { gfx.k = Math.min(1, gfx.k * 1.1); resize(); }
+  if (!auto || document.hidden || raw > 1.5) return void (slow = frames = 0); slow += raw; if (++frames < 45 && !(slow > 1 && frames > 3)) return; const f = slow / frames; slow = frames = 0;
+  if (f > 1 / 38) { // дуже повільно — одразу на найнижчий рівень, а якщо й цього замало, вимикаємо промені
+    if (f > 1 / 20 && gfx.q) { gfx.q = 0; gfx.k = 1; } else if (gfx.k > .72) gfx.k *= f > 1 / 20 ? .7 : .85; else if (gfx.q) { gfx.q--; gfx.k = 1; } else if (rt) { rt = 0; gfx.k = .85; if (mode === 'play') banner('Промені вимкнено', 'Щоб гра йшла плавно. Клавіша T поверне їх'); } else if (gfx.k > .45) gfx.k *= .85; else return; resize(); quality(); } else if (f < 1 / 56 && gfx.k < 1 && Math.random() < .12) { gfx.k = Math.min(1, gfx.k * 1.1); resize(); }
 }
 /* ---------- Якість і трасування ---------- */
 function quality(set) {

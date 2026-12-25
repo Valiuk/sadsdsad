@@ -59,11 +59,22 @@ const tell = (...a) => { if (Net.on) Net.send(...a); };
 // Подія від господаря, яку він сам уже виконав
 const cast = (...a) => { if (Net.on && Net.host) Net.send(...a); };
 
+/* ---------- Плавний рух: показуємо чужі тіла трохи в минулому, між двома відомими точками ---------- */
+const Clock = {
+  off: null, late: 0, delay: .15, t: 0, reset() { this.off = null; this.late = 0; this.delay = .15; this.t = 0; },
+  hear(t) { const d = performance.now() / 1000 - t; if (this.off === null || Math.abs(d - this.off) > 3) { this.off = d; this.late = 0; } this.off = Math.min(d, this.off + .0004); this.late = Math.max(d - this.off, this.late * .985); },
+  tick(dt) { if (this.off === null) return; this.delay += (clamp(this.late + .09, .11, .4) - this.delay) * Math.min(1, dt * 1.5); this.t = performance.now() / 1000 - this.off - this.delay; },
+};
+const track = (o, t, x, y, z) => { const L = o.trk ||= [], n = L[L.length - 1]; if (n && t <= n[0]) return; if (n && Math.hypot(x - n[1], z - n[3]) > 9) L.length = 0; L.push([t, x, y, z]); if (L.length > 24) L.shift(); };
+function follow(o, out) {
+  const L = o.trk, t = Clock.t; if (!L || !L.length) return; while (L.length > 2 && L[1][0] <= t) L.shift(); const a = L[0], b = L[1]; if (!b) return void out.set(a[1], a[2], a[3]);
+  const k = clamp((t - a[0]) / (b[0] - a[0]), 0, 1 + .12 / (b[0] - a[0])); out.set(lerp(a[1], b[1], k), lerp(a[2], b[2], Math.min(k, 1)), lerp(a[3], b[3], k));
+}
 /* ---------- Надсилання стану ---------- */
 function netTick(dt) {
   if (!Net.on || !G) return; if ((Net.out -= dt) > 0) return; Net.out = .055;
-  const me = ['p', ...r3(G.p), ...r3(G.v), r2(G.yaw), r2(look.pitch), G.shoot > 0 ? 1 : 0, G.ground ? 1 : 0, G.dash > 0 ? 1 : 0, G.down ? 1 : 0, r2(Math.max(0, G.hp) / S.hp), G.lvl]; Net.state(me);
-  if (Net.host) Net.state(['w', r2(G.t), G.active, r2(G.charge), G.lit, G.loop, G.foes.filter(e => !e.dead).map(e => [e.id, TYPES.indexOf(e.type), e.elite === 'ember' ? 1 : e.elite === 'frost' ? 2 : 0, r2(e.p.x), r2(e.p.y), r2(e.p.z), Math.round(e.hp), Math.round(e.max), e.wind > 0 ? 1 : 0, e.rush > 0 ? 1 : 0, r2(e.yaw), e.burn > 0 ? 1 : 0])]);
+  const me = ['p', ...r3(G.p), ...r3(G.v), r2(G.yaw), r2(look.pitch), G.shoot > 0 ? 1 : 0, G.ground ? 1 : 0, G.dash > 0 ? 1 : 0, G.down ? 1 : 0, r2(Math.max(0, G.hp) / S.hp), G.lvl, Math.round(performance.now()) / 1000]; Net.state(me);
+  if (Net.host) Net.state(['w', r2(G.t), G.active, r2(G.charge), G.lit, G.loop, Math.round(performance.now()) / 1000, G.foes.filter(e => !e.dead).map(e => [e.id, TYPES.indexOf(e.type), e.elite === 'ember' ? 1 : e.elite === 'frost' ? 2 : 0, r2(e.p.x), r2(e.p.y), r2(e.p.z), Math.round(e.hp), Math.round(e.max), e.wind > 0 ? 1 : 0, e.rush > 0 ? 1 : 0, r2(e.yaw), e.burn > 0 ? 1 : 0])]);
   else for (const id in Net.hits) { Net.send('hit', +id, r2(Net.hits[id])); delete Net.hits[id]; }
   if (performance.now() - Net.seen > 9000) Net.lost();
 }
@@ -74,7 +85,7 @@ function recv(m) {
   const [k, ...a] = m;
   if (k === 'start') { if (Net.guest) { const L = Array.isArray(a[0]) ? a[0] : []; mate = null; Net.dead.clear(); Net.hits = {}; newRun(); L.slice(0, 200).forEach(t => PROP[t[1]] && (addThing(t[1], v3(t[2]), +t[3], +t[4], 0, t[5] ? 1 : 0).id = t[0])); mode = 'play'; sub = ''; show(); lock(); } return; }
   if (k === 'bye') return Net.lost(); if (!G) return;
-  if (k === 'p') { const n = a.map(Number); if (n.some(x => !isFinite(x))) return; if (!mate) mate = { p: V(n[0], n[1], n[2]), v: V(), to: V(), yaw: n[6], phase: 0, hp: 1 }; mate.to.set(n[0], n[1], n[2]); mate.v.set(n[3], n[4], n[5]); Object.assign(mate, { ty: n[6], pitch: n[7], aim: n[8], ground: n[9], dash: n[10], down: n[11], hp: n[12], lvl: n[13] }); return; }
+  if (k === 'p') { const n = a.map(Number); if (n.some(x => !isFinite(x))) return; if (!mate) mate = { p: V(n[0], n[1], n[2]), v: V(), to: V(), yaw: n[6], phase: 0, hp: 1 }; Clock.hear(n[14]); track(mate, n[14], n[0], n[1], n[2]); mate.v.set(n[3], n[4], n[5]); Object.assign(mate, { ty: n[6], pitch: n[7], aim: n[8], ground: n[9], dash: n[10], down: n[11], hp: n[12], lvl: n[13] }); return; }
   if (k === 'tr') { G.tracers.length < 80 && G.tracers.push({ a: v3(a[0]), b: v3(a[1]), t: 0, life: clamp(+a[2], .03, .4), zig: a[3] ? 1 : 0 }); return; }
   if (k === 'mine') { const o = a[0]; shot({ p: v3(o.p), v: v3(o.v), g: +o.g || 0, mine: 1, ghost: 1, home: o.home ? 1 : 0, star: o.star ? 1 : 0, aoe: +o.aoe || 0, r: clamp(+o.r, .1, 1), col: /^#[0-9a-f]{6}$/i.test(o.col) ? o.col : '#ff8030', life: 5, mul: 0 }); return; }
   if (k === 'take') { const d = G.drops.find(d => d.k === a[0]); if (d) { G.drops = G.drops.filter(x => x !== d); gone(d.m); take(d); } return; }
@@ -86,8 +97,8 @@ function recv(m) {
     return;
   }
   if (k === 'w') {
-    G.t = +a[0]; G.active = +a[1]; G.charge = +a[2]; G.loop = +a[4]; Sound.heat = G.active >= 0 ? 1 : 0; const now = performance.now();
-    for (const f of a[5]) { const id = +f[0]; if (Net.dead.has(id) || !TYPES[f[1]]) continue; const e = byId(id) || puppet(id, f); e.net.set(+f[3], +f[4], +f[5]); e.hp = +f[6]; e.max = +f[7]; e.wind = f[8] ? 1 : 0; e.rush = f[9] ? 1 : 0; e.ny = +f[10]; e.burn = f[11] ? 1 : 0; e.last = now; }
+    G.t = +a[0]; G.active = +a[1]; G.charge = +a[2]; G.loop = +a[4]; const st = +a[5]; if (!isFinite(st)) return; Clock.hear(st); Sound.heat = G.active >= 0 ? 1 : 0; const now = performance.now();
+    for (const f of a[6]) { const id = +f[0]; if (Net.dead.has(id) || !TYPES[f[1]]) continue; const e = byId(id) || puppet(id, f); track(e, st, +f[3], +f[4], +f[5]); e.hp = +f[6]; e.max = +f[7]; e.wind = f[8] ? 1 : 0; e.rush = f[9] ? 1 : 0; e.ny = +f[10]; e.burn = f[11] ? 1 : 0; e.last = now; }
     for (const e of [...G.foes]) if (now - (e.last || now) > 1500) { gone(e.m); e.dead = 1; G.boss = G.boss.filter(b => b !== e); } return;
   }
   switch (k) {
@@ -105,11 +116,11 @@ function recv(m) {
   }
 }
 function moveMate(dt) {
-  if (!mate) return; const k = 1 - Math.exp(-dt * 14); mate.to.addScaledVector(mate.v, dt); if (mate.p.distanceTo(mate.to) > 9) mate.p.copy(mate.to); else mate.p.lerp(mate.to, k); mate.yaw += Math.atan2(Math.sin(mate.ty - mate.yaw), Math.cos(mate.ty - mate.yaw)) * k; mate.phase += Math.hypot(mate.v.x, mate.v.z) * dt * 1.05;
+  Clock.tick(dt); if (!mate) return; const k = 1 - Math.exp(-dt * 14); follow(mate, mate.p); mate.yaw += Math.atan2(Math.sin(mate.ty - mate.yaw), Math.cos(mate.ty - mate.yaw)) * k; mate.phase += Math.hypot(mate.v.x, mate.v.z) * dt * 1.05;
   // Підняти пораненого: досить постояти поруч
   if (G.down) { if (!mate.down && mate.p.distanceTo(G.p) < 3.2) { G.rev = (G.rev || 0) + dt / 3.5; if (G.rev >= 1) standUp(.45); } else G.rev = Math.max(0, (G.rev || 0) - dt * .4); if (mate.down && Net.host && !G.ended) { cast('over', 0); over(false); } }
 }
-function movePuppet(e, dt) { e.t += dt; e.flash -= dt; e.seen -= dt; if (e.born > 0) e.born -= dt; const k = 1 - Math.exp(-dt * 12); tv.copy(e.p); e.p.lerp(e.net, k); if (dt > 0) { e.v.x = lerp(e.v.x, (e.p.x - tv.x) / dt, .2); e.v.z = lerp(e.v.z, (e.p.z - tv.z) / dt, .2); } if (e.burn && Math.random() < dt * 9) bit('fire', center(e), { s: .55, v: V(0, 3, 0), g: 0 }); }
+function movePuppet(e, dt) { e.t += dt; e.flash -= dt; e.seen -= dt; if (e.born > 0) e.born -= dt; tv.copy(e.p); follow(e, e.p); if (dt > 0) { e.v.x = lerp(e.v.x, (e.p.x - tv.x) / dt, .2); e.v.z = lerp(e.v.z, (e.p.z - tv.z) / dt, .2); } if (e.burn && Math.random() < dt * 9) bit('fire', center(e), { s: .55, v: V(0, 3, 0), g: 0 }); }
 function standUp(k) { G.down = 0; G.rev = 0; G.hp = S.hp * k; G.inv = 2.5; Sound.play('level'); boom(G.p.clone().setY(G.p.y + 1), 4); }
 
 /* ---------- Вікно з’єднання ---------- */
@@ -121,7 +132,7 @@ async function coopOpen() {
   if (sub === 'coop' && !Room.r) coopSay(ok ? '' : NOROOM, !ok);
 }
 const NOROOM = 'Тут зв’язку немає. Обоє маєте увійти в Claude, а власник сторінки має запросити друга кнопкою «Поділитися»: самого публічного посилання не досить.';
-function coopReady() { sub = 'coop'; show('coop'); coopShow('c-ready'); $('c-go').hidden = !Net.host; coopSay(Net.host ? 'Друг під’єднався. Можна вирушати.' : 'З’єднано. Гру почне господар.'); Sound.start(); }
+function coopReady() { Clock.reset(); sub = 'coop'; show('coop'); coopShow('c-ready'); $('c-go').hidden = !Net.host; coopSay(Net.host ? 'Друг під’єднався. Можна вирушати.' : 'З’єднано. Гру почне господар.'); Sound.start(); }
 function coopFail() { if (sub === 'coop') { coopShow('c-pick'); coopSay('З’єднатися не вдалося. ' + (window.claude ? NOROOM : 'Мережа когось із вас може блокувати прямі з’єднання: спробуйте іншу, наприклад мобільний інтернет.'), 1); } }
 function coopLost() { mate = null; if (!G || mode === 'title') { if (sub === 'coop') { coopShow('c-pick'); coopSay('Друг від’єднався.', 1); } return; } if (mode === 'over') { $('again').hidden = false; return; } G.foes.forEach(e => { e.cd = rand(1, 2); e.wind = e.rush = 0; e.go = null; }); if (G.down) return over(false); banner('Друг від’єднався', 'Далі ти сам. Світ лишається таким, як був'); }
 {
