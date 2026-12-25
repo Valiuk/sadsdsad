@@ -323,7 +323,8 @@ function overlay(dt) {
 const show = id => { for (const s of ['title', 'pause', 'end', 'coop', 'settings', 'credits', 'saves', 'bye']) $(s).hidden = s !== id; $('play').hidden = mode !== 'play'; };
 let locked = false;
 function lock() { if (touch) return; try { const r = $('view').requestPointerLock(); r?.catch?.(() => { }); } catch { } }
-function start() { if (Net.guest) return; Sound.start(); newRun(); if (Net.on) Net.send('start', G.things.map(t => [t.id, t.kind, r3(t.p), t.cost, r2(t.m.rotation.y), t.used])); mode = 'play'; sub = ''; show(); lock(); }
+const softWarn = () => soft && banner('Гра йде без відеокарти', 'Увімкни апаратне прискорення в налаштуваннях браузера');
+function start() { if (Net.guest) return; Sound.start(); newRun(); if (Net.on) Net.send('start', G.things.map(t => [t.id, t.kind, r3(t.p), t.cost, r2(t.m.rotation.y), t.used])); mode = 'play'; sub = ''; show(); lock(); softWarn(); }
 /* ---------- Збереження: «auto» — поточний забіг, «cp1»/«cp2» — після маяків ---------- */
 let mem = {}; const store = { get(k) { try { return JSON.parse(localStorage['lampSave_' + k] || 'null'); } catch { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { v ? localStorage['lampSave_' + k] = JSON.stringify(v) : localStorage.removeItem('lampSave_' + k); } catch { } } };
 function save(slot = 'auto') {
@@ -397,8 +398,10 @@ function titleShot() {
   poseHero(heroMesh, { t: T, phase: 0, move: 0, air: false, aim: false, pitch: 0, kick: 0, squash: 0, dash: false, lean: 0, menu: 1 }, 1 / 60);
 }
 let last = 0, slow = 0, frames = 0, auto = true, rt = 1, ready = false;
+let fn = 0, ft = 0, fw = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = Math.min(raw, .05); last = now; const live = mode === 'play' || Net.on && (mode === 'pause' || mode === 'over' && !G.ended); if (live || mode !== 'pause') T += dt;
+  if (!ready) return; requestAnimationFrame(frame); const raw = (now - last) / 1000; fn++; ft += raw; fw = Math.max(fw, raw); if (ft > .7) { fps = fn / ft; worst = fw; fn = ft = fw = 0; if (!$('diag').hidden) diag(); }
+  const dt = Math.min(raw, .05); last = now; const live = mode === 'play' || Net.on && (mode === 'pause' || mode === 'over' && !G.ended); if (live || mode !== 'pause') T += dt;
   if (mode === 'title') titleShot(); else { if (live) { const n = Net.on ? clamp(Math.ceil(raw / .05), 1, 5) : 1, d = Net.on ? Math.min(raw, .25) / n : dt; for (let i = 0; i < n && G; i++) step(d); if (G) ui(); } camera(dt); }
   const q = live || mode === 'over' ? dt : 0; render(mode === 'title' ? dt : q); mode === 'title' ? crowsDraw() : overlay(q);
   // Автоматична якість: спершу роздільність, далі рівень
@@ -406,23 +409,38 @@ function frame(now) {
   if (f > 1 / 38) { // дуже повільно — одразу на найнижчий рівень, а якщо й цього замало, вимикаємо промені
     if (f > 1 / 20 && gfx.q) { gfx.q = 0; gfx.k = 1; } else if (gfx.k > .72) gfx.k *= f > 1 / 20 ? .7 : .85; else if (gfx.q) { gfx.q--; gfx.k = 1; } else if (rt) { rt = 0; gfx.k = .85; if (mode === 'play') banner('Промені вимкнено', 'Щоб гра йшла плавно. Клавіша T поверне їх'); } else if (gfx.k > .45) gfx.k *= .85; else return; resize(); quality(); } else if (f < 1 / 56 && gfx.k < 1 && Math.random() < .12) { gfx.k = Math.min(1, gfx.k * 1.1); resize(); }
 }
+/* ---------- Діагностика: що бачить відеокарта гравця ---------- */
+const errs = []; addEventListener('error', e => errs.length < 6 && errs.push(String(e.message || 'не завантажився файл').slice(0, 160))); addEventListener('unhandledrejection', e => errs.length < 6 && errs.push(String(e.reason?.message || e.reason).slice(0, 160)));
+let gpu = '', soft = false, fps = 0, worst = 0;
+function readGpu() {
+  const gl = gfx.r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); gpu = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); soft = /swiftshader|llvmpipe|software|basic render/i.test(gpu); $('softgl').hidden = !soft;
+  gfx.r.debug.onShaderError = (g, p, v, f) => errs.length < 6 && errs.push('шейдер: ' + (g.getShaderInfoLog(f) || g.getShaderInfoLog(v) || g.getProgramInfoLog(p) || '?').slice(0, 220));
+  $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; save(); try { localStorage.lampQ = 0; localStorage.lampR = 0; } catch { } $('loadt').textContent = 'Відеокарта не витримала навантаження. Після перезапуску графіка буде простішою.'; $('reload').hidden = false; $('load').hidden = false; document.exitPointerLock?.(); });
+}
+function diag() {
+  $('diag').textContent = [`Відеокарта: ${gpu}${soft ? ' (ПРОГРАМНИЙ РЕЖИМ, прискорення вимкнено)' : ''}`, `Кадрів за секунду: ${fps.toFixed(0)}, найдовший кадр ${(worst * 1000).toFixed(0)} мс`, `Картинка ${gfx.W}×${gfx.H}, якість ${QUALITY[gfx.q].name.toLowerCase()}${auto ? ' (авто)' : ''}, промені ${rt ? 'є' : 'ні'}`,
+    `Кооп: ${Net.on ? (Net.host ? 'господар' : 'гість') + (Room.r ? ', кімната' : ', напряму') + `, затримка ${(Clock.delay * 1000).toFixed(0)} мс, тиша ${((performance.now() - Net.seen) / 1000).toFixed(1)} с, черга ${Room.q.length}` : 'ні'}`, `Браузер: ${navigator.userAgent}`, `Помилки: ${errs.join(' | ') || 'немає'}`].join('\n');
+}
+function diagToggle() { const d = $('diag'); d.hidden = !d.hidden; if (!d.hidden) diag(); }
+all('.dgo', b => b.onclick = diagToggle); $('reload').onclick = () => location.reload(); addEventListener('keydown', e => { if (e.code === 'KeyI' && ready && !e.repeat && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) diagToggle(); });
 /* ---------- Якість і трасування ---------- */
+function setRt(v) { rt = v; try { localStorage.lampR = v; } catch { } quality(); }
 function quality(set) {
   if (set !== undefined) { auto = set === 'auto'; gfx.k = 1; gfx.q = auto ? (touch ? 0 : 1) : +set; resize(); try { localStorage.lampQ = set; } catch { } }
   document.querySelectorAll('.qsel').forEach(s => { s.value = auto ? 'auto' : gfx.q; s.options[0].textContent = `Авто (${QUALITY[gfx.q].name.toLowerCase()})`; }); document.querySelectorAll('.rsel').forEach(s => { s.checked = !!rt; }); U.rtOn.value = rt; gfx.reset = 1;
 }
-document.querySelectorAll('.qsel').forEach(s => { s.innerHTML = '<option value="auto">Авто</option>' + QUALITY.map((q, i) => `<option value="${i}">${q.name}</option>`).join(''); s.onchange = () => quality(s.value); }); document.querySelectorAll('.rsel').forEach(s => s.onchange = () => { rt = s.checked ? 1 : 0; quality(); });
-addEventListener('keydown', e => { if (e.code === 'KeyT' && ready && !e.repeat) { rt = 1 - rt; quality(); if (mode === 'play') banner(rt ? 'Промені ввімкнено' : 'Промені вимкнено', ''); } });
+document.querySelectorAll('.qsel').forEach(s => { s.innerHTML = '<option value="auto">Авто</option>' + QUALITY.map((q, i) => `<option value="${i}">${q.name}</option>`).join(''); s.onchange = () => quality(s.value); }); document.querySelectorAll('.rsel').forEach(s => s.onchange = () => setRt(s.checked ? 1 : 0));
+addEventListener('keydown', e => { if (e.code === 'KeyT' && ready && !e.repeat) { setRt(1 - rt); if (mode === 'play') banner(rt ? 'Промені ввімкнено' : 'Промені вимкнено', ''); } });
 
 // Якщо вкладку сховано, спільний світ не повинен завмерти
 let hid = 0; setInterval(() => { const n = performance.now(); if (Net.on && G && document.hidden && mode !== 'over' && mode !== 'title') { for (let k = Math.min(40, (n - hid) / 50 | 0); k > 0 && G; k--) step(.05); last = n; } hid = n; }, 250);
 async function boot() {
   const say = async (t, k) => { $('loadt').textContent = t; $('loadb').style.width = k * 100 + '%'; await new Promise(r => setTimeout(r, 20)); };
   try {
-    gfx = new Gfx($('view')); if (!gfx.ok) throw 0;
+    gfx = new Gfx($('view')); if (!gfx.ok) throw 0; readGpu();
     await loadTextures(k => say('Тешемо каміння', k * .5)); await say('Зводимо абатство', .55); scene = gfx.scene; world = new World(gfx, !touch); await say('Розкладаємо шлях променів', .7); world.bake();
     heroMesh = rig(gfx, 'hero'); heroMesh.scale.setScalar(1.12); scene.add(heroMesh); mateMesh = rig(gfx, 'hero'); mateMesh.scale.setScalar(1.12); mateMesh.visible = false; mateMesh.material.uniforms.dye.value.set(.62, .85, 1.25); scene.add(mateMesh); bodies = new Bodies(); const dyed = (k, c, d) => { const m = gfx.surface(d ? ['DYN'] : []); m.uniforms.dye.value.set(...c).multiplyScalar(k); return m; }; propMat = dyed(1, [1, 1, 1]); usedMat = dyed(.3, [1, 1, 1]); relicMat = RARITY.map(r => dyed(1.6, col3(r.color), 1)); Object.values(FOE_MODEL).forEach(mesh);
-    let q = 'auto'; try { q = localStorage.lampQ || 'auto'; } catch { } await say('Запалюємо ліхтар', .9); title(); quality(q); titleShot(); render(0); $('load').hidden = true; ready = true; muteTxt(); last = performance.now(); requestAnimationFrame(frame);
+    let q = 'auto'; try { q = localStorage.lampQ || 'auto'; if (localStorage.lampR === '0') rt = 0; } catch { } await say('Запалюємо ліхтар', .9); title(); quality(q); titleShot(); render(0); $('load').hidden = true; ready = true; muteTxt(); last = performance.now(); requestAnimationFrame(frame);
   } catch (e) { $('loadt').textContent = 'Не вдалося запустити графіку. Потрібен браузер із WebGL2 та ввімкнене апаратне прискорення.'; if (e) console.error(e); }
 }
 boot();

@@ -49,6 +49,7 @@ label{display:flex;gap:12px;align-items:center}input[type=range]{flex:1;height:4
 .hint{color:#a39a89;margin-top:14px}#credits p{margin-top:12px}
 #how{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px;color:#b9b09f;margin-top:16px}#how li{display:flex;gap:6px;align-items:center}.touch #how{display:none}
 #coop p{margin-top:10px}#coop label{margin:16px 0 7px}#coop textarea{display:block;width:100%;resize:none;margin-bottom:10px;padding:9px 11px;font:13px/1.4 ui-monospace,monospace;color:var(--bone);background:#0a0a0c;border:1px solid var(--line);border-radius:2px;word-break:break-all;-webkit-user-select:text;user-select:text}#coop input{display:block;width:100%;max-width:300px;margin-bottom:12px;padding:10px 14px;font:30px/1.2 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--bone);background:#0a0a0c;border:1px solid var(--line);border-radius:2px;-webkit-user-select:text;user-select:text}#coop button:disabled{opacity:.45}#coop input:focus-visible,#coop textarea:focus-visible{outline:2px solid var(--ember)}#c-ready{margin-top:18px}#coopmsg{color:#e0b45c;min-height:1.5em}#coopmsg.bad{color:#d2604e}
+#diag{position:fixed;z-index:60;left:10px;bottom:10px;max-width:min(680px,calc(100% - 20px));margin:0;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace;color:#e8dfc8;background:rgba(6,6,8,.9);border:1px solid var(--line);-webkit-user-select:text;user-select:text}#softgl{color:#e0b45c}
 #slots{display:grid;gap:10px;margin-top:16px}#slots button{width:100%;text-align:left}#slots b{display:block;font:400 21px/1.2 Forum,serif}#slots span{font-size:15px;color:#b9b09f}
 @media(max-aspect-ratio:1/1){#title{--u:1.72vw;background:linear-gradient(180deg,rgba(4,4,6,.75),transparent 34%,transparent 40%,rgba(4,4,6,.86) 66%)}#title header{left:50%;transform:translateX(-50%);width:calc(var(--u)*46);top:max(12px,env(safe-area-inset-top))}#title h1{font-size:calc(var(--u)*8.6);margin-top:calc(var(--u)*6.6)}#menu{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));left:26px}#title footer{left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom))}}
 @media(max-height:480px){#menu{top:calc(var(--u)*17)}#menu button{min-height:34px}#title footer{display:none}}
@@ -103,7 +104,7 @@ label{display:flex;gap:12px;align-items:center}input[type=range]{flex:1;height:4
 <canvas id="over"></canvas>
 <div id="ouch"></div>
 
-<section id="load"><h1>Ліхтарник</h1><div><i id="loadb"></i></div><p id="loadt">Відчиняємо браму</p></section>
+<section id="load"><h1>Ліхтарник</h1><div><i id="loadb"></i></div><p id="loadt">Відчиняємо браму</p><button id="reload" hidden>Перезапустити</button></section>
 
 <section id="title" hidden>
   <header><svg viewBox="0 0 480 230" aria-hidden="true"><g fill="none" stroke="#a81d12" stroke-width="1.600" class="crack"><path d="M150 96L118 90 104 100 78 88 60 97 34 84 12 92M118 90L100 74 82 78 66 62M104 100L90 118 62 122 48 140 26 142M150 120L126 134 112 130 92 152M330 100L356 92 374 102 398 90 420 98 446 86M374 102L386 122 410 126 424 142M356 92L370 74 394 72"/></g><g fill="none" stroke="#8b7a63" stroke-width="1.200"><circle cx="240" cy="112" r="74"/><circle cx="240" cy="112" r="66" stroke-dasharray="2 6"/><path d="M166 112h-14M328 112h-14M188 60l-9-9M292 60l9-9M188 164l-9 9M292 164l9 9"/></g><path fill="#9c8a70" d="M240 0l6 34 9 6-10 6-5 20-5-20-10-6 9-6zM240 262l5-34 8-6-9-5-4-17-4 17-9 5 8 6z"/></svg><h1><i>Л</i>іхтарник</h1><small>Острів Трьох Маяків</small></header>
@@ -138,7 +139,7 @@ label{display:flex;gap:12px;align-items:center}input[type=range]{flex:1;height:4
   <h2>Привал</h2>
   <ul id="items"></ul>
   <label>Чутливість <input class="sens" type="range" min=".3" max="2.5" step=".1"></label>
-  <div class="row"><select class="qsel" aria-label="Якість графіки"></select><label><input type="checkbox" class="rsel"> Трасування променів</label><button class="mute"></button></div>
+  <div class="row"><select class="qsel" aria-label="Якість графіки"></select><label><input type="checkbox" class="rsel"> Трасування променів</label><button class="mute"></button><button class="dgo">Діагностика</button></div>
   <div class="row"><button class="go" id="resume">Далі</button><button id="quit">На титул</button></div>
 </div></section>
 <section id="end" class="sheet" hidden><div>
@@ -146,10 +147,12 @@ label{display:flex;gap:12px;align-items:center}input[type=range]{flex:1;height:4
   <div class="row"><button class="go" id="again">Ще раз</button><button id="more">Лишитися в ночі</button><button id="home">На титул</button></div>
 </div></section>
 
+<pre id="diag" hidden></pre>
 <section id="settings" class="sheet" hidden><div>
   <h2>Налаштування</h2>
   <label>Чутливість <input class="sens" type="range" min=".3" max="2.5" step=".1"></label>
-  <div class="row"><select class="qsel" aria-label="Якість графіки"></select><label><input type="checkbox" class="rsel"> Трасування променів</label><button class="mute"></button></div>
+  <div class="row"><select class="qsel" aria-label="Якість графіки"></select><label><input type="checkbox" class="rsel"> Трасування променів</label><button class="mute"></button><button class="dgo">Діагностика</button></div>
+  <p id="softgl" hidden>Браузер малює без відеокарти, тому гра буде дуже повільною. Увімкни «апаратне прискорення» в налаштуваннях браузера й перезапусти його.</p>
   <p class="hint">Трасування рахує справжні тіні, відображення й відбите світло. Якщо гра гальмує, знизь якість або вимкни його клавішею T.</p>
   <ul id="how"></ul>
   <div class="row"><button class="back">Назад</button></div>

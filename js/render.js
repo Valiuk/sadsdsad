@@ -38,6 +38,12 @@ vec3 lightAt(int i,vec3 P,vec3 N,out vec3 L){L=lp[i].xyz-P;float d2=dot(L,L);L/=
 const G_GROUND = `uniform sampler2D tMap;
 vec4 cover(vec2 p){return texture(tMap,p/264.+.5);}`;
 
+/* Типова точність sampler2D у GLSL ES — lowp: на мобільних відеокартах вона псує HDR-буфери, тому задаємо highp усюди.
+   bad() ловить NaN/Inf за бітами: інакше один такий піксель лишився б в історії кадрів і розповзався. */
+const G_PRE = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;
+bool bad(vec4 v){return any(equal(floatBitsToUint(v)&uvec4(0x7f800000u),uvec4(0x7f800000u)));}
+vec4 ok(vec4 v){return bad(v)?vec4(0):v;}
+`;
 /* ---------- G-буфер ---------- */
 const SCALE = '0.31,0.29,0.22,0.36,0.42,0.5,0.8,0.9,1.1,0.9,1.1,1.2', ROUGH = '0.62,0.78,0.72,0.62,0.92,0.85,0.44,0.95,0.55,0.55,0.55,0.36';
 const VS_G = `precision highp float;precision highp int;
@@ -131,7 +137,7 @@ vec3 shade(vec3 o,vec3 d,float t,int tr,int id,bool refl){vec3 P=o+d*t,N,a,em=ve
   else if(m<12){vec2 w=q.y>q.x&&q.y>q.z?P.xz:q.x>q.z?P.zy:P.xy;a=textureLod(tA,vec3(w*SC[m],m),3.).rgb;a*=a*tn*tn*.85;}else a=vec3(0);a*=F.w;}
  vec3 L,c=amb*(.35+.35*N.y);float s=max(dot(N,moonD),0.);if(s>0.){if(hs==1&&occl(P+N*.03,moonD,70.))s=0.;c+=moonC*s*(hs==1?1.:.55);}
  for(int i=0;i<ln;i++)c+=lightAt(i,P,N,L);return em+a*c;}
-void main(){ivec2 px=ivec2(uv*vec2(textureSize(tD,0)));float z=texelFetch(tD,px,0).r;vec4 q=ivp*vec4(uv*2.-1.,z*2.-1.,1.);vec3 P=q.xyz/q.w,V=P-eye;float D=length(V);V/=D;
+void run(){ivec2 px=ivec2(uv*vec2(textureSize(tD,0)));float z=texelFetch(tD,px,0).r;vec4 q=ivp*vec4(uv*2.-1.,z*2.-1.,1.);vec3 P=q.xyz/q.w,V=P-eye;float D=length(V);V/=D;
  uvec2 ip=uvec2(gl_FragCoord.xy);sd=ip.x*1973u+ip.y*9277u+uint(frame)*26699u;sd=(sd^61u)^(sd>>16u);sd*=9u;sd^=sd>>4u;sd*=668265261u;
  float ft=rnd()*min(D,55.);float fv=rtOn>.5?(occl(eye+V*ft,moonD,60.)?0.:1.):.6;o0=vec4(0);o1=vec4(0,0,0,fv);o2=vec4(0);if(z>=1.)return;
  vec4 g=texelFetch(t1,px,0);vec3 N=normalize(g.xyz);float ro=g.w,ao=texelFetch(t0,px,0).a;vec3 o=P+N*(.018+D*.0016)-V*.01,L;
@@ -145,7 +151,8 @@ void main(){ivec2 px=ivec2(uv*vec2(textureSize(tD,0)));float z=texelFetch(tD,px,
  if(gi==1){vec3 d=cosH(N);t=45.;bool a=dynHit(o,d,t,false,id),b=trace(o,d,t,false,t,tr);if(b)id=-1;o2.rgb=a||b?min(shade(o,d,t,tr,id,false),vec3(4.)):skyLow(d);}else{o2.rgb=amb*(.55+.45*N.y)*ao;if(rnd()<.5){vec3 d=cosH(N);o2.rgb*=occl(o,d,5.)?.25:1.25;}}
  vec3 rc=vec3(0);if(ro<.62){float a=ro*ro;vec3 R=reflect(V,N);if(ro>.04){float u=rnd()*.92,f=rnd()*6.2832,ct=sqrt((1.-u)/(1.+(a*a-1.)*u)),s=sqrt(1.-ct*ct);vec3 X=normalize(cross(abs(N.y)<.9?vec3(0,1,0):vec3(1,0,0),N)),Y=cross(N,X);R=reflect(V,normalize(X*cos(f)*s+Y*sin(f)*s+N*ct));}if(dot(R,N)<.01)R=normalize(R+N*(.02-dot(R,N)));
   t=90.;bool h=dynHit(o,R,t,false,id),b=trace(o,R,t,false,t,tr);if(b)id=-1;if(h||b){rc=min(shade(o,R,t,tr,id,true),vec3(9.));rc=mix(fogC,rc,exp(-t*.014));}else{rc=ro<.1?skyFull(R):skyLow(R);t=90.;}o2.a=t;}
- else rc=o2.rgb*.6;o1.rgb=rc;}`;
+ else rc=o2.rgb*.6;o1.rgb=rc;}
+void main(){run();o0=ok(o0);o1=ok(o1);o2=ok(o2);}`;
 
 /* ---------- Накопичення й фільтр ---------- */
 const FS_TEMP = `precision highp float;in vec2 uv;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;layout(location=3)out vec4 o3;
@@ -156,7 +163,7 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec2 s=vec2(textureSize(r0,0));ivec2 
  vec4 pp=pvp*vec4(P,1.);vec2 u=pp.xy/pp.w*.5+.5;if(dy&&D<9.)u=mix(u,uv,.85);float len=0.;vec4 A=a,B=b,C=c;
  if(reset<.5&&all(greaterThan(u,vec2(0)))&&all(lessThan(u,vec2(1)))&&pp.w>0.){vec2 f=u*s-.5;ivec2 i=ivec2(floor(f));f=fract(f);float W=0.;vec4 x0=vec4(0),x1=vec4(0),x2=vec4(0);float l=0.;float E=pp.w;
   for(int k=0;k<4;k++){ivec2 d=ivec2(k&1,k>>1),e=i+d;if(any(lessThan(e,ivec2(0)))||any(greaterThanEqual(e,ivec2(s))))continue;vec4 h=texelFetch(h3,e,0);float w=(d.x==1?f.x:1.-f.x)*(d.y==1?f.y:1.-f.y);if(z<1.&&abs(h.x-E)>.04*E+.12)w=0.;x0+=w*texelFetch(h0,e,0);x1+=w*texelFetch(h1,e,0);x2+=w*texelFetch(h2,e,0);l+=w*h.y;W+=w;}
-  if(W>.05){x0/=W;x1/=W;x2/=W;len=l/W;x0=clamp(x0,m-sd*1.6-.004,m+sd*1.6+.004);vec3 rr=clamp(x1.rgb,n.rgb-se.rgb*1.4,n.rgb+se.rgb*1.4);x1.rgb=ro<.3?rr:x1.rgb;float k=1./(len+1.);A=mix(x0,a,max(k,dy?.16:.07));B=mix(x1,b,vec4(vec3(max(k,ro<.1?.2:.08)),max(k,.05)));C=mix(x2,c,max(k,dy?.1:.035));}}
+  if(W>.05&&!bad(x0)&&!bad(x1)&&!bad(x2)){x0/=W;x1/=W;x2/=W;len=clamp(l/W,0.,40.);x0=clamp(x0,m-sd*1.6-.004,m+sd*1.6+.004);vec3 rr=clamp(x1.rgb,n.rgb-se.rgb*1.4,n.rgb+se.rgb*1.4);x1.rgb=ro<.3?rr:x1.rgb;float k=1./(len+1.);A=mix(x0,a,max(k,dy?.16:.07));B=mix(x1,b,vec4(vec3(max(k,ro<.1?.2:.08)),max(k,.05)));C=mix(x2,c,max(k,dy?.1:.035));}}
  o0=A;o1=B;o2=C;vec4 cp=pvp*vec4(P,1.);o3=vec4(D,min(len+1.,40.),0,0);}`;
 const FS_ATR = `precision highp float;in vec2 uv;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;uniform sampler2D r0,r1,r2,t1,h3;uniform int stp;
 void main(){ivec2 p=ivec2(gl_FragCoord.xy),s=textureSize(r0,0);vec2 fs=vec2(textureSize(t1,0));vec4 g=texture(t1,uv);vec4 H=texelFetch(h3,p,0);vec4 a=texelFetch(r0,p,0),b=texelFetch(r1,p,0),c=texelFetch(r2,p,0);if(dot(g.xyz,g.xyz)<.1){float f=b.a,w=1.;for(int k=0;k<8;k++){ivec2 e=clamp(p+ivec2[](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1),ivec2(1,1),ivec2(-1,1),ivec2(1,-1),ivec2(-1,-1))[k]*stp,ivec2(0),s-1);f+=texelFetch(r1,e,0).a;w++;}o0=a;o1=vec4(b.rgb,f/w);o2=c;return;}
@@ -190,14 +197,14 @@ void main(){float z=texture(tD,uv).r;vec4 q=ivp*vec4(uv*2.-1.,z*2.-1.,1.);vec3 P
  // Туман: висотний, з місячними променями та ореолами вогнів
  float hy=V.y*D,k0=exp(-max(eye.y-4.,0.)*.055),od=fogK*D*k0*(abs(hy)>.01?(1.-exp(-hy*.055))/(hy*.055):1.);if(z>=1.)od*=.55;float tr=exp(-max(od,0.));float mu=dot(V,moonD),ph=.25+1.5*pow(max(mu,0.),6.);
  vec3 fog=fogC+moonC*ph*B.a*.2;for(int k=0;k<ln;k++){vec3 l=lp[k].xyz-eye;float b=dot(l,V),h=sqrt(max(dot(l,l)-b*b,.12));c+=lc[k]*(atan((D-b)/h)+atan(b/h))/h*.0016*tr;}
- col=vec4(min(c*tr+fog*(1.-tr),vec3(60.)),1.);}`;
+ col=ok(vec4(clamp(c*tr+fog*(1.-tr),vec3(0.),vec3(60.)),1.));}`;
 
 const VS_Q = `in vec3 position;out vec2 uv;void main(){uv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
 const FS_TAA = `precision highp float;in vec2 uv;out vec4 o;uniform sampler2D c0,hist;uniform highp sampler2D tD;uniform sampler2D t2;uniform mat4 ivp,pvp;uniform vec2 res;uniform float reset;
 vec3 y(vec3 c){c=c/(1.+max(c.r,max(c.g,c.b)));return vec3(dot(c,vec3(.25,.5,.25)),c.r-c.b,c.g-.5*(c.r+c.b));}vec3 iy(vec3 v){float g=v.x+v.z*.5,t=v.x-v.z*.5;vec3 c=vec3(t+v.y*.5,g,t-v.y*.5);return c/max(1.-max(c.r,max(c.g,c.b)),.002);}
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=y(texelFetch(c0,p,0).rgb),m=vec3(0),mm=vec3(0);float zz=1.;ivec2 bp=p;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 e=clamp(p+ivec2(i,j),ivec2(0),ivec2(res)-1);vec3 v=y(texelFetch(c0,e,0).rgb);m+=v;mm+=v*v;float d=texelFetch(tD,e,0).r;if(d<zz){zz=d;bp=e;}}m/=9.;vec3 s=sqrt(max(mm/9.-m*m,0.));
  vec4 q=ivp*vec4(uv*2.-1.,zz*2.-1.,1.);q=pvp*vec4(q.xyz/q.w,1.);vec2 u=q.xy/q.w*.5+.5;bool dy=texelFetch(t2,bp,0).a>=.5;float a=.09;if(dy)a=.35;if(reset>.5||any(lessThan(u,vec2(0)))||any(greaterThan(u,vec2(1)))||q.w<0.)a=1.;
- vec3 h=clamp(y(texture(hist,u).rgb),m-s*1.15,m+s*1.15);o=vec4(iy(mix(h,c,a)),1.);}`;
+ vec4 hh=texture(hist,u);if(bad(hh)){hh=vec4(0);a=1.;}vec3 h=clamp(y(hh.rgb),m-s*1.15,m+s*1.15);o=ok(vec4(iy(mix(h,c,a)),1.));}`;
 const FS_DOWN = `precision highp float;in vec2 uv;out vec4 o;uniform sampler2D c0;uniform float first;void main(){vec2 t=1./vec2(textureSize(c0,0));vec3 c=vec3(0);for(int i=0;i<4;i++)c+=texture(c0,uv+t*(vec2(i&1,i>>1)*2.-1.)).rgb;c=c*.25;if(first>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.35,2.2,l);c=min(c,vec3(12.));}o=vec4(c,1.);}`;
 const FS_UP = `precision highp float;in vec2 uv;out vec4 o;uniform sampler2D c0;void main(){vec2 t=1./vec2(textureSize(c0,0));vec3 c=texture(c0,uv).rgb*4.;c+=2.*(texture(c0,uv+vec2(t.x,0)).rgb+texture(c0,uv-vec2(t.x,0)).rgb+texture(c0,uv+vec2(0,t.y)).rgb+texture(c0,uv-vec2(0,t.y)).rgb);c+=texture(c0,uv+t).rgb+texture(c0,uv-t).rgb+texture(c0,uv+vec2(t.x,-t.y)).rgb+texture(c0,uv+vec2(-t.x,t.y)).rgb;o=vec4(c/16.,1.);}`;
 const FS_OUT = `precision highp float;in vec2 uv;out vec4 o;uniform sampler2D c0,b0;uniform float expo,time,hurt;uniform vec2 res;
@@ -249,8 +256,8 @@ class Gfx {
     this.q = 1; this.k = 1; this.scene = new THREE.Scene(); this.fx = new THREE.Scene(); this.reset = 1; this.expo = { value: 2.3 }; this.hurt = { value: 0 }; this.prev = new THREE.Matrix4(); this.vp = new THREE.Matrix4();
     this.tri = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.tri.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.tri); this.qc = new THREE.Camera(); this.particles(); this.programs();
   }
-  mat(vs, fs, u, o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: 'precision highp float;' + vs, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, ...o }); }
-  surface(def, own = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS_G, fragmentShader: FS_G, defines: Object.fromEntries(def.map(d => [d, 1])), side: def.includes('GRASS') ? THREE.DoubleSide : THREE.FrontSide, uniforms: { tA: U.tA, tB: U.tB, tMap: U.tMap, wet: U.wet, time: U.time, eye: U.eye, dyn: { value: def.includes('SKIN') || def.includes('DYN') ? 1 : 0 }, flash: { value: V() }, dye: { value: V(1, 1, 1) }, ...own } }); }
+  mat(vs, fs, u, o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: 'precision highp float;' + vs, fragmentShader: G_PRE + fs, uniforms: u, depthTest: false, depthWrite: false, ...o }); }
+  surface(def, own = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS_G, fragmentShader: G_PRE + FS_G, defines: Object.fromEntries(def.map(d => [d, 1])), side: def.includes('GRASS') ? THREE.DoubleSide : THREE.FrontSide, uniforms: { tA: U.tA, tB: U.tB, tMap: U.tMap, wet: U.wet, time: U.time, eye: U.eye, dyn: { value: def.includes('SKIN') || def.includes('DYN') ? 1 : 0 }, flash: { value: V() }, dye: { value: V(1, 1, 1) }, ...own } }); }
   programs() {
     const s = ['ivp', 'eye', 'time', 'night', 'ecl', 'moonD', 'moonC', 'amb', 'fogC', 'lp', 'lc', 'ln', 'rtOn'].reduce((o, k) => (o[k] = U[k], o), {}), t = (...k) => Object.fromEntries(k.map(x => [x, nul()])), { mat } = this;
     this.RT = mat(VS_Q, FS_RT, { ...s, ...t('tD', 't0', 't1', 't2'), tA: U.tA, tMap: U.tMap, tNode: U.tNode, tTri: U.tTri, ca: U.ca, cb: U.cb, cg: U.cg, cr: U.cr, gn: U.gn, frame: U.frame, gi: { value: 1 }, hs: { value: 0 } });
@@ -289,7 +296,7 @@ class Gfx {
   }
 }
 async function loadTextures(onStep) {
-  const N = 1024, A = new Uint8Array(N * N * 4 * LAYERS), Bt = new Uint8Array(N * N * 4 * LAYERS), cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d', { willReadFrequently: true });
-  for (let i = 0; i < LAYERS; i++) for (const k of [0, 1]) { const im = new Image(); im.src = TEXTURES[i][k]; await im.decode(); c.drawImage(im, 0, 0); (k ? Bt : A).set(c.getImageData(0, 0, N, N).data, i * N * N * 4); if (k) await onStep((i + 1) / LAYERS); }
+  const N = touch ? 512 : 1024, A = new Uint8Array(N * N * 4 * LAYERS), Bt = new Uint8Array(N * N * 4 * LAYERS), cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d', { willReadFrequently: true });
+  for (let i = 0; i < LAYERS; i++) for (const k of [0, 1]) { const im = new Image(); im.src = TEXTURES[i][k]; await im.decode(); c.drawImage(im, 0, 0, N, N); (k ? Bt : A).set(c.getImageData(0, 0, N, N).data, i * N * N * 4); if (k) await onStep((i + 1) / LAYERS); }
   for (const [u, d] of [[U.tA, A], [U.tB, Bt]]) { const t = new THREE.DataArrayTexture(d, N, N, LAYERS); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = touch ? 2 : 6; t.needsUpdate = true; u.value = t; } window.TEXTURES = null;
 }

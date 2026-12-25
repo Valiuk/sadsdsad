@@ -83,7 +83,7 @@ const byId = id => G.foes.find(e => e.id === id), thingById = id => G.things.fin
 function puppet(id, a) { const e = spawn(TYPES[a[1]], V(+a[3], +a[4], +a[5]), [null, 'ember', 'frost'][a[2]] || null); e.id = id; e.net = V(+a[3], +a[4], +a[5]); e.p.copy(e.net); if (e.d.boss) G.boss.push(e); return e; }
 function recv(m) {
   const [k, ...a] = m;
-  if (k === 'start') { if (Net.guest) { const L = Array.isArray(a[0]) ? a[0] : []; mate = null; Net.dead.clear(); Net.hits = {}; newRun(); L.slice(0, 200).forEach(t => PROP[t[1]] && (addThing(t[1], v3(t[2]), +t[3], +t[4], 0, t[5] ? 1 : 0).id = t[0])); mode = 'play'; sub = ''; show(); lock(); } return; }
+  if (k === 'start') { if (Net.guest) { const L = Array.isArray(a[0]) ? a[0] : []; mate = null; Net.dead.clear(); Net.hits = {}; newRun(); L.slice(0, 200).forEach(t => PROP[t[1]] && (addThing(t[1], v3(t[2]), +t[3], +t[4], 0, t[5] ? 1 : 0).id = t[0])); mode = 'play'; sub = ''; show(); lock(); softWarn(); } return; }
   if (k === 'bye') return Net.lost(); if (!G) return;
   if (k === 'p') { const n = a.map(Number); if (n.some(x => !isFinite(x))) return; if (!mate) mate = { p: V(n[0], n[1], n[2]), v: V(), to: V(), yaw: n[6], phase: 0, hp: 1 }; Clock.hear(n[14]); track(mate, n[14], n[0], n[1], n[2]); mate.v.set(n[3], n[4], n[5]); Object.assign(mate, { ty: n[6], pitch: n[7], aim: n[8], ground: n[9], dash: n[10], down: n[11], hp: n[12], lvl: n[13] }); return; }
   if (k === 'tr') { G.tracers.length < 80 && G.tracers.push({ a: v3(a[0]), b: v3(a[1]), t: 0, life: clamp(+a[2], .03, .4), zig: a[3] ? 1 : 0 }); return; }
