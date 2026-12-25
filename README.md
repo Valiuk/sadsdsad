@@ -29,3 +29,14 @@ T вмикає й вимикає трасування, I показує діаг
 - `js/audio.js` — синтезовані звук і музика
 - `js/game.js` — логіка гри
 - `lib/three.min.js` — Three.js r160 (MIT)
+
+## Версія для Unity (у роботі)
+
+Проєкт лежить у `unity/Lichtarnyk`, редактор Unity **6000.7.1f1**, HDRP з апаратним трасуванням променів (DirectX 12, RTX або подібна відеокарта). Зараз є острів і герой, якими можна побігати. Ворогів, меню й коопу ще немає.
+
+1. Завантаж репозиторій і перенеси папку `Lichtarnyk` кудись із коротким шляхом, наприклад `C:\Lichtarnyk`.
+2. Unity Hub → Add → Add project from disk → ця папка. Перше відкриття довге: Unity завантажує HDRP і стискає текстури.
+3. Сцена `Assets/Generated/Island.unity` збереться сама. Якщо ні: меню «Ліхтарник → Зібрати сцену заново».
+4. Натисни Play.
+
+Дані для Unity готують `tools/unity_level.js` (острів), `tools/textures.py` і `tools/models.py` (зі змінними `UNITY`, `TMPH`, `DETAIL`, `OUT`), а складає їх `tools/unity_assets.py`. Матеріали, сітки й сцену збирає `Assets/Editor/Builder.cs`, тому `Assets/Generated` у git немає.

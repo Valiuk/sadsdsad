@@ -48,6 +48,15 @@ cr=np.clip(1-np.abs(spec(2.,ax=1.,ay=2.4))*9,0,1); h=.5*mid+.15*fine-.3*cr+.3; c
 a,b,i=worley(2500,1,.004,6); h=.4*mid+.28*ss(0,.4,b-a)+.12*fine; c=mix(C(62,42,30),C(104,74,50),mid); c=mix(c,C(134,104,76),ss(.68,.85,u(spec(1.7)))*.5); T['leather']=pack(c*(.75+.4*fine[...,None]),h,20)
 # 11 латунь
 h=.6*dent+.14*fine+.1; c=mix(C(150,112,58),C(196,156,92),mid); c=mix(c,C(54,58,44),ss(.5,.75,u(spec(2.1)))*.75); T['brass']=pack(c,h,14)
+if os.environ.get('UNITY'): # текстури для HDRP: колір, нормаль, маска (метал, AO, деталь, гладкість)
+    RO=[.62,.78,.72,.62,.92,.85,.44,.95,.55,.55,.55,.36]; o=os.environ['UNITY']; sv=lambda n,a,q:Image.fromarray((np.clip(a,0,1)[::-1]*255+.5).astype('uint8')).save(f'{o}/{n}.jpg',quality=q,subsampling=0)
+    for i,(k,(c,n)) in enumerate(T.items()):
+        h=n[...,2]; xy=n[...,:2]*2-1; z=np.sqrt(np.clip(1-(xy**2).sum(2),0,1)); ro=RO[i]+(.5-h)*.4; me=np.zeros_like(h)
+        if k=='iron': me=ss(.42,.52,(c[...,2]/(c.sum(2)+.001))*1.45); ro+=.32*(1-me); me*=.9
+        if k=='brass': me+=.92
+        ro=ro*(1-.3*ss(.75,.3,h)*(k not in('cloth','skin','bone'))) # волога в заглибинах
+        sv(k+'_c',c,93); sv(k+'_n',np.dstack([n[...,0],n[...,1],z*.5+.5]),94); sv(k+'_m',np.dstack([me,ss(.0,.55,h)*.6+.4,h*0+.5]),92); Image.fromarray((np.dstack([me,ss(.0,.55,h)*.6+.4,h*0+.5,np.clip(1-ro,.03,.95)])[::-1].clip(0,1)*255).astype('uint8'),'RGBA').save(f'{o}/{k}_m.png'); os.remove(f'{o}/{k}_m.jpg'); np.save(f'{os.environ["TMPH"]}/{k}_h.npy',h.astype('f4'))
+    raise SystemExit
 def enc(a,q): f=io.BytesIO(); Image.fromarray((np.clip(a,0,1)*255).astype('uint8')).save(f,'WEBP',quality=q,method=6); return 'data:image/webp;base64,'+base64.b64encode(f.getvalue()).decode()
 here=os.path.dirname(os.path.abspath(__file__)); import json,sys
 json.dump([[enc(c,50),enc(n,40)] for c,n in T.values()],open(here+'/../assets/textures.js','w')); s=open(here+'/../assets/textures.js').read(); open(here+'/../assets/textures.js','w').write('window.TEXTURES='+s+';')

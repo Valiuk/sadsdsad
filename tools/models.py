@@ -46,8 +46,9 @@ def robe(y0,y1,r0,r1,z=0,folds=9,amp=.12,thick=.03,sx=1.,sz=.8,open_=0,tatter=.1
 def smin(a,b,k): 
     if k<=0: return np.minimum(a,b)
     h=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-h*h*k*.25
+DETAIL=float(os.environ.get('DETAIL',1)) # для Unity сітки густіші
 class M:
-    def __init__(s,lo,hi,vox,tris,disp=(.0,8),bones=None,sigma=.035,rough=None): s.lo,s.hi,s.vox,s.tris,s.disp,s.bones,s.sigma=lo,hi,vox,tris,disp,bones or {},sigma; s.P=[]
+    def __init__(s,lo,hi,vox,tris,disp=(.0,8),bones=None,sigma=.035,rough=None): s.lo,s.hi,s.vox,s.tris,s.disp,s.bones,s.sigma=lo,hi,vox*DETAIL**-.4,int(tris*DETAIL),disp,bones or {},sigma; s.P=[]
     def add(s,f,mat,tint=(1,1,1),k=.02,bone=None,op=1,d=None): s.P.append((f,mat,tint,k,bone,op,d)); return s
     def both(s,g,*a,bone=None,**kw):
         for x in(-1,1): s.add(g(x),*a,bone=bone and bone+('L' if x<0 else 'R'),**kw)
@@ -388,7 +389,7 @@ def job(n):
     if m.bones: w=np.round(o['bw']*255).astype(int); w[:,0]+=255-w.sum(1); r.update(bi=b64(o['bi'].astype('u1')),bw=b64(np.clip(w,0,255).astype('u1')),bones=[[k,p,[round(float(x),3) for x in q]] for k,(p,q) in m.bones.items()])
     print(n,r['nv'],r['nt'],flush=True); return n,r
 if __name__=='__main__':
-    here=os.path.dirname(os.path.abspath(__file__)); f=here+'/../assets/models.js'; only=sys.argv[1:]; old=json.loads(open(f).read()[14:-1]) if only and os.path.exists(f) else {}
+    here=os.path.dirname(os.path.abspath(__file__)); f=os.environ.get('OUT') or here+'/../assets/models.js'; only=sys.argv[1:]; old=json.loads(open(f).read()[14:-1]) if only and os.path.exists(f) else {}
     names=sorted(only or LIB,key=lambda n:-LIB[n]().tris)
     with Pool(4) as p: old.update(dict(p.imap_unordered(job,names,1)))
     open(f,'w').write('window.MODELS='+json.dumps(old,separators=(',',':'))+';'); print(sum(r['nt'] for r in old.values()),'tris',os.path.getsize(f)//1024,'KB')
